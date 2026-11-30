@@ -5,20 +5,38 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
+## Release name used by template, dry-run, install and uninstall
 RELEASE   ?= gofipe
+## Namespace used by template, dry-run, install and uninstall
 NAMESPACE ?= gofipe
 
 # Override with MISE_EXEC= to use the tools already on your PATH.
+## Prefix that runs the tools pinned in ../mise.toml (MISE_EXEC= uses the tools on your PATH)
 MISE_EXEC ?= mise exec --
 HELM      := $(MISE_EXEC) helm
 HELM_DOCS := $(MISE_EXEC) helm-docs
 
 .PHONY: help check-deps install-deps check-helm lint template dry-run install uninstall package gen-docs
 
+##@ General
+
+# Self-documented help. To show a new target in the help, add a comment
+# starting with "##" on the line of the target ("target: ## Description").
+# "##@ Name" starts a new section. Variables that can be overridden from the
+# command line are documented with a "## Description" line just above the
+# "VAR ?= value" line (a comment on the same line would add spaces to the
+# value). Plain explanations use a single "#".
 help: ## Show this help
-	@echo "Usage: make <target> [RELEASE=gofipe] [NAMESPACE=gofipe]"
-	@echo
-	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
+	@awk 'BEGIN { FS = ":.*## " } \
+		/^##@/ { printf "\n\033[1m%s\033[0m\n", substr($$0, 5); next } \
+		/^[a-zA-Z0-9_.-]+:.*## / { printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@awk '/^## / { desc = substr($$0, 4); next } \
+		/^[A-Z_][A-Z0-9_]* *[?]=/ && desc != "" { n = split($$0, kv, / *[?]= */); def = (n > 1 && kv[2] != "") ? kv[2] : "empty"; \
+			if (def ~ /[$$][(](shell|if) /) def = "computed, see the Makefile"; \
+			if (!found++) printf "\n\033[1mVariables (override with make TARGET VAR=value)\033[0m\n"; \
+			printf "  \033[36m%-14s\033[0m %s (default: %s)\n", kv[1], desc, def } \
+		{ desc = "" }' $(MAKEFILE_LIST)
+	@printf "\nUsage: make \033[36mTARGET\033[0m [VAR=value]\n"
 
 check-deps: ## Check that every required software is installed
 	@$(MAKE) --no-print-directory -C .. check-deps
@@ -33,11 +51,15 @@ check-helm:
 	  *) echo "[ERROR] Helm 4 is required, found '$${version:-none}'. Run: make install-deps"; exit 1 ;; \
 	esac
 
+##@ Chart
+
 lint: check-helm ## Lint the chart (strict mode)
 	$(HELM) lint --strict .
 
 template: check-helm ## Render the manifests locally
 	$(HELM) template $(RELEASE) . --namespace $(NAMESPACE)
+
+##@ Current cluster
 
 dry-run: check-helm ## Simulate an install against the current cluster (server-side validation)
 	$(HELM) upgrade --install $(RELEASE) . \
@@ -55,6 +77,8 @@ install: check-helm ## Install/upgrade the chart in the current Kubernetes clust
 
 uninstall: check-helm ## Uninstall the chart from the current Kubernetes cluster
 	$(HELM) uninstall $(RELEASE) --namespace $(NAMESPACE)
+
+##@ Package and docs
 
 package: check-helm ## Package the chart into packages/
 	$(HELM) package . -d packages

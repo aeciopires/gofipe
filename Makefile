@@ -8,10 +8,24 @@ SHELL := /bin/bash
 
 .PHONY: help check-deps install-deps lint test
 
+##@ General
+
+# Self-documented help. To show a new target in the help, add a comment
+# starting with "##" on the line of the target ("target: ## Description").
+# "##@ Name" starts a new section. Variables that can be overridden from the
+# command line are documented with a "## Description" line just above the
+# "VAR ?= value" line (a comment on the same line would add spaces to the
+# value). Plain explanations use a single "#".
 help: ## Show this help
-	@echo "Usage: make <target>"
-	@echo
-	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
+	@awk 'BEGIN { FS = ":.*## " } \
+		/^##@/ { printf "\n\033[1m%s\033[0m\n", substr($$0, 5); next } \
+		/^[a-zA-Z0-9_.-]+:.*## / { printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@awk '/^## / { desc = substr($$0, 4); next } \
+		/^[A-Z_][A-Z0-9_]* *[?]=/ && desc != "" { n = split($$0, kv, / *[?]= */); def = (n > 1 && kv[2] != "") ? kv[2] : "empty"; \
+			if (def ~ /[$$][(](shell|if) /) def = "computed, see the Makefile"; \
+			if (!found++) printf "\n\033[1mVariables (override with make TARGET VAR=value)\033[0m\n"; \
+			printf "  \033[36m%-14s\033[0m %s (default: %s)\n", kv[1], desc, def } \
+		{ desc = "" }' $(MAKEFILE_LIST)
 	@echo
 	@echo "Component targets: 'make -C app help' and 'make -C helm-chart help'"
 
@@ -20,6 +34,8 @@ check-deps: ## Check that every required software is installed (Docker included)
 
 install-deps: ## Install OS packages, mise and the tools pinned in mise.toml (not Docker)
 	@./scripts/deps.sh install
+
+##@ Shortcuts (app/ and helm-chart/)
 
 lint: ## Lint Go code, Dockerfile, shell scripts and the Helm chart
 	$(MAKE) -C app lint

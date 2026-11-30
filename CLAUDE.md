@@ -100,3 +100,5 @@ make gen-docs     # regenerate README.md from values.yaml + README.md.gotmpl via
 ## Contribution workflow
 
 See `CONTRIBUTING.md` for the fork/branch/PR flow. Before committing run `make lint` and `make test` from the root. Update `app/CHANGELOG.md` and `app/Makefile`'s `VERSION` together for app changes. `REQUIREMENTS.md` documents environment setup with mise.
+
+**Makefile help:** `make help` (the default goal) of every Makefile (root, `app/` and `helm-chart/`) is self-documented: it lists the targets by section and the overridable variables, read from the `## Description` comments. Put `## Description` on the line of a new target (`##@ Name` starts a section) and on the line above a new overridable `VAR ?= value` (on the same line the comment adds spaces to the value); plain explanations use a single `#`.

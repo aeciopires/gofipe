@@ -9,6 +9,7 @@ VERSION := 4.1.0
 APP_NAME := gofipe
 BIN_FILE := bin/$(APP_NAME)
 PATH_DOCKERFILE := ./Dockerfile
+## Docker Hub account of the image
 DOCKER_HUB_ACCOUNT ?= aeciopires
 IMAGE := $(DOCKER_HUB_ACCOUNT)/$(APP_NAME)
 
@@ -18,6 +19,7 @@ SHELL := /bin/bash
 
 # Tools (go, golangci-lint, trivy...) are pinned in ../mise.toml.
 # Override with MISE_EXEC= to use the tools already on your PATH.
+## Prefix that runs the tools pinned in ../mise.toml (MISE_EXEC= uses the tools on your PATH)
 MISE_EXEC ?= mise exec --
 
 # Platforms supported. Reference: https://docs.docker.com/build/building/multi-platform/
@@ -37,10 +39,25 @@ LDFLAGS := -s -w -X main.appVersion=$(VERSION)
 # HELP / DEPENDENCIES
 #---------------------------
 
+##@ General
+
+# Self-documented help. To show a new target in the help, add a comment
+# starting with "##" on the line of the target ("target: ## Description").
+# "##@ Name" starts a new section. Variables that can be overridden from the
+# command line are documented with a "## Description" line just above the
+# "VAR ?= value" line (a comment on the same line would add spaces to the
+# value). Plain explanations use a single "#".
 help: ## Show this help
-	@echo "Usage: make <target>"
-	@echo
-	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
+	@awk 'BEGIN { FS = ":.*## " } \
+		/^##@/ { printf "\n\033[1m%s\033[0m\n", substr($$0, 5); next } \
+		/^[a-zA-Z0-9_.-]+:.*## / { printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@awk '/^## / { desc = substr($$0, 4); next } \
+		/^[A-Z_][A-Z0-9_]* *[?]=/ && desc != "" { n = split($$0, kv, / *[?]= */); def = (n > 1 && kv[2] != "") ? kv[2] : "empty"; \
+			if (def ~ /[$$][(](shell|if) /) def = "computed, see the Makefile"; \
+			if (!found++) printf "\n\033[1mVariables (override with make TARGET VAR=value)\033[0m\n"; \
+			printf "  \033[36m%-20s\033[0m %s (default: %s)\n", kv[1], desc, def } \
+		{ desc = "" }' $(MAKEFILE_LIST)
+	@printf "\nUsage: make \033[36mTARGET\033[0m [VAR=value]\n"
 
 check-deps: ## Check that every required software is installed
 	@$(MAKE) --no-print-directory -C .. check-deps
@@ -54,6 +71,8 @@ requirements: check-deps
 #---------------------------
 # GO
 #---------------------------
+
+##@ Go
 
 run: ## Run the app locally on http://localhost:8080 (PORT env var overrides)
 	$(MISE_EXEC) go run .
@@ -89,6 +108,8 @@ clean: ## Remove build artifacts
 # DOCKER IMAGE
 #---------------------------
 
+##@ Docker image
+
 image: check-deps ## Build and push the multi-arch image to Docker Hub, then scan it with trivy
 	@test -f $(PATH_DOCKERFILE) || { echo "[ERROR] File not found: $(PATH_DOCKERFILE)"; exit 1; }
 	@set -e; \
@@ -115,6 +136,8 @@ scan: ## Scan the local image with trivy (run image-local first)
 # RUN CONTAINERS
 #---------------------------
 
+##@ Run containers
+
 up: ## Run the published image in background and follow the logs
 	docker run -d -p 8080:8080 --rm --name $(APP_NAME) "$(IMAGE):$(VERSION)"
 	$(MAKE) logs
@@ -128,6 +151,8 @@ logs: ## Follow the container logs
 recreate: ## Recreate the container
 	-$(MAKE) down
 	$(MAKE) up
+
+##@ Observability stack (Docker Compose)
 
 compose-up: ## Start gofipe + OTel Collector, Prometheus, Loki, Tempo, Jaeger, Grafana (Docker Compose)
 	docker compose up -d --build
