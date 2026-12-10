@@ -245,13 +245,13 @@ To send traces from `make run` to the local stack: `OTEL_EXPORTER_OTLP_ENDPOINT=
 
 | Service | Version | URL | Role |
 |---------|---------|-----|------|
-| gofipe | 4.1.0 | http://localhost:8080 | The app |
-| OpenTelemetry Collector (contrib) | 0.165.0 | `localhost:4317` (gRPC), `localhost:4318` (HTTP) | Receives traces/logs and forwards them |
+| gofipe | 4.1.1 | http://localhost:8080 | The app |
+| OpenTelemetry Collector (contrib) | 0.166.0 | `localhost:4317` (gRPC), `localhost:4318` (HTTP) | Receives traces/logs and forwards them |
 | Prometheus | v3.16.0 | http://localhost:9090 | Metrics (+ exemplars, + span metrics from Tempo) |
-| Loki | 3.7.10 | http://localhost:3100 | Logs |
-| Tempo | 3.1.1 | http://localhost:3200 | Traces (used by Grafana) |
+| Loki | 3.7.11 | http://localhost:3100 | Logs |
+| Tempo | 3.1.2 | http://localhost:3200 | Traces (used by Grafana) |
 | Jaeger | 2.23.0 | http://localhost:16686 | Traces (its own UI) |
-| Grafana | 13.3.1 | http://localhost:3000 (`admin` / `admin`) | Dashboards and Explore |
+| Grafana | 13.4.0 | http://localhost:3000 (`admin` / `admin`) | Dashboards and Explore |
 
 > **Analogy – a post office.** The app drops letters (traces and logs) in one mailbox: the **Collector**. The Collector sorts them and delivers copies to the right archives (Tempo, Jaeger, Loki). Prometheus is the meter reader who visits on its own. Grafana is the reading room where you look at all archives side by side.
 

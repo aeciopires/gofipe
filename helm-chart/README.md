@@ -76,7 +76,7 @@ Change the values according to the need of the environment in ``gofipe/values.ya
 | fullnameOverride | string | `""` | Override the full name of the resources |
 | image.pullPolicy | string | `"IfNotPresent"` | Pull policy of Docker image |
 | image.repository | string | `"aeciopires/gofipe"` | Docker image name |
-| image.tag | string | `"4.1.0"` | Docker image tag |
+| image.tag | string | `""` | Docker image tag. Leave empty to use the chart appVersion (written from the VERSION file of the repository root) |
 | imagePullSecrets | list | `[]` | List of dockerconfig secrets names to use when pulling images |
 | ingress.annotations | string | `nil` | Ingress annotations |
 | ingress.certManagerIssueEmail | string | `"CHANGE_HERE"` | Email for Cert Manager Issue |

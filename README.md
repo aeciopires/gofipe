@@ -75,7 +75,7 @@ Install Docker: https://docs.docker.com/get-started/get-docker/
 Run the container
 
 ```bash
-docker run -d -p 8080:8080 --rm --name gofipe aeciopires/gofipe:4.1.0
+docker run -d -p 8080:8080 --rm --name gofipe aeciopires/gofipe:4.1.1
 ```
 
 Access the application:
@@ -127,6 +127,8 @@ Logs are always written to stdout as JSON, for example:
 
 Requirements: see [REQUIREMENTS.md](REQUIREMENTS.md) (Docker with Buildx is required).
 
+The image tag comes from the [VERSION](VERSION) file in the repository root, the single source of truth for the app version (binary, image tag, Docker labels, Docker Compose and the Helm chart `appVersion`). See [Releasing a new version](docs/08-development-workflow.md#releasing-a-new-version).
+
 Build, push the multi-arch image (`linux/amd64`, `linux/arm/v6`, `linux/arm/v7`, `linux/arm64`) to Docker Hub and scan it with trivy:
 
 ```bash
@@ -147,7 +149,7 @@ Run the app with the OpenTelemetry Collector, Prometheus, Loki, Tempo, Jaeger an
 
 ```bash
 cd app
-make compose-up     # docker compose up -d --build
+make compose-up     # docker compose up -d --build, with the version of the VERSION file
 make compose-down
 ```
 

@@ -12,7 +12,9 @@ This repo has two independent, top-level components — treat them separately:
 Shared tooling at the root:
 
 - `mise.toml` — the single source of truth for tool versions (Go, golangci-lint, govulncheck, Helm 4, helm-docs, kubectl, trivy, hadolint, shellcheck). Docker/Docker Compose are installed separately and are not in mise.
-- `Makefile` — `check-deps`, `install-deps` (both call `scripts/deps.sh`), plus aggregate `lint` and `test`.
+- `VERSION` — the **single source of truth for the app version** (plain semver, no `v` prefix). Never hardcode the app version elsewhere: `app/Makefile` reads it (`-ldflags`, image tag, `--build-arg VERSION`/`BUILD_DATE` for the Docker labels), `make -C app compose-up` exports it as `GOFIPE_VERSION` for `app/docker-compose.yaml` (plain `docker compose` builds the tag `dev`), and `helm-chart/values.yaml` `image.tag` stays empty so the chart deploys `Chart.yaml` `appVersion`.
+- `scripts/version.sh` — `get`, `set X.Y.Z` (writes `VERSION`, `Chart.yaml` `appVersion` and the image tag in `README.md`, `docs/06-observability.md`, `docs/07-deployment.md`) and `check` (fails if `appVersion`, an empty `image.tag`, the `# vX.Y.Z` CHANGELOG section or those docs disagree with `VERSION`). Same Bash 3.2/BSD sed rules as `deps.sh`.
+- `Makefile` — `check-deps`, `install-deps` (both call `scripts/deps.sh`), `version` / `set-version NEW_VERSION=X.Y.Z` / `check-version` (call `scripts/version.sh`), plus aggregate `lint` and `test` (both check the version).
 - `scripts/deps.sh` — supports Ubuntu 22.04/24.04/26.04 (amd64) and macOS (amd64/arm64). Keep it Bash 3.2 compatible (macOS default shell) and shellcheck-clean.
 - `docs/` — beginner-oriented docs (analogies + Mermaid diagrams). Update them when behaviour/architecture changes.
 
@@ -27,8 +29,8 @@ All commands run from `app/` (`make help` lists everything).
 ```bash
 cd app
 make run            # go run . — serves on :8080 (PORT env var overrides)
-make build          # bin/gofipe with -ldflags "-X main.appVersion=$(VERSION)"
-make test           # go test -race ./...
+make build          # bin/gofipe with -ldflags "-X main.appVersion=$(VERSION)" (VERSION read from ../VERSION)
+make test           # go test -race ./... (without -race and with a warning when there is no C compiler: -race needs cgo)
 make lint           # golangci-lint (config: .golangci.yml) + hadolint Dockerfile
 make vuln           # govulncheck
 make update-deps    # go get -u ./... && go mod tidy
@@ -39,7 +41,7 @@ make up / down / logs / recreate / compose-up / compose-down
 
 Tests live in `app/main_test.go` and use an `httptest` fake FIPE server (via `config.FipeBaseURL`) — they never hit the internet. Add tests there for new handlers.
 
-When cutting a release, update together: `VERSION` in `app/Makefile`, `version`/`date_create` labels in `app/Dockerfile`, image tag + `VERSION` build arg in `app/docker-compose.yaml`, `app/CHANGELOG.md`, and `helm-chart/values.yaml` `image.tag` / `Chart.yaml` `appVersion`. They are not derived from a single source of truth.
+When cutting a release: `make set-version NEW_VERSION=X.Y.Z` (root), add the `# vX.Y.Z` section to `app/CHANGELOG.md`, bump the chart `version` if the chart changed and run `make -C helm-chart gen-docs`. `make check-version` (part of `make lint` and `make test`) must pass. The Dockerfile labels `version`, `date_create`, `org.opencontainers.image.version` and `org.opencontainers.image.created` come from the `VERSION`/`BUILD_DATE` build args, never hardcode them.
 
 ### Go conventions
 
@@ -64,7 +66,7 @@ Single `package main` split by responsibility, implementing a **BFF (Backend for
 
 Frontend (`templates/index.html` + `static/js/app.js` + `static/css/style.css`) is plain HTML with vanilla JS calling `/api/*` — no build step. CDN assets (Bootstrap, Chart.js) are version-pinned with SRI hashes; update both when bumping.
 
-Docker image: multi-stage, `golang:1.27.4-alpine` builder cross-compiling for `linux/amd64,arm/v6,arm/v7,arm64`, `alpine:3.24.4` runtime, non-root UID 10001, `HEALTHCHECK`.
+Docker image: multi-stage, `golang:1.27.5-alpine` builder cross-compiling for `linux/amd64,arm/v6,arm/v7,arm64`, `alpine:3.25.0` runtime, non-root UID 10001, `HEALTHCHECK`.
 
 Local observability stack (`app/docker-compose.yaml`, project name `gofipe`, host ports overridable via `GOFIPE_PORT`, `GRAFANA_PORT`, `PROMETHEUS_PORT`, `JAEGER_PORT`, `LOKI_PORT`, `TEMPO_PORT`, `OTLP_GRPC_PORT`, `OTLP_HTTP_PORT`): gofipe → OTel Collector contrib (`observability/otel-collector/config.yaml`, exporters `otlp_grpc/tempo`, `otlp_grpc/jaeger`, `otlp_http/loki`) → Tempo (`observability/tempo/tempo.yaml`, metrics generator remote-writes span metrics/service graph to Prometheus), Jaeger (default all-in-one config) and Loki (`observability/loki/config.yaml`, native OTLP). Prometheus (`observability/prometheus/prometheus.yml`, flags `--web.enable-remote-write-receiver --enable-feature=exemplar-storage`) scrapes gofipe and the stack. Grafana provisioning in `observability/grafana/provisioning/` (data source UIDs `prometheus`, `loki`, `tempo` with exemplar/derived-field/traces-to-logs links) loads every JSON in `dashboard/` (`gofipe-overview.json` home, `gofipe-logs.json`, `gofipe-traces.json`, `dash-grafana.json` = business). Jaeger is intentionally **not** a Grafana data source: Grafana's Jaeger plugin needs Jaeger's legacy `/api/*`, removed in Jaeger 2.21+. When bumping these images, run the stack and check each service's logs (config keys change between versions) and that every dashboard panel returns data.
 
@@ -76,8 +78,9 @@ All commands run from `helm-chart/` and use the Helm 4 / helm-docs pinned in `mi
 
 ```bash
 cd helm-chart
-make lint         # helm lint --strict .
+make lint         # check-version + helm lint --strict .
 make template     # helm template gofipe . --namespace gofipe
+make test         # check-version + helm template, checks that the rendered image is aeciopires/gofipe:<VERSION>
 make dry-run      # helm upgrade --install --dry-run=server --debug (needs a cluster)
 make install      # helm upgrade --install gofipe . --namespace gofipe --create-namespace --wait
 make uninstall    # helm uninstall gofipe --namespace gofipe
@@ -90,7 +93,7 @@ make gen-docs     # regenerate README.md from values.yaml + README.md.gotmpl via
 ### Structure notes
 
 - `helm-chart/README.md` is generated by `helm-docs` from `values.yaml` comments (`# --` doc comments) and `README.md.gotmpl`. After changing `values.yaml`, run `make gen-docs` rather than editing `README.md` directly.
-- Chart version (`Chart.yaml` `version`) and app version (`Chart.yaml` `appVersion` / `values.yaml` `image.tag`) are versioned independently — bump both deliberately.
+- Chart version (`Chart.yaml` `version`, bumped by hand) and app version (`Chart.yaml` `appVersion`, written from the root `VERSION` file by `make set-version`) are versioned independently. Keep `values.yaml` `image.tag` empty: it defaults to `appVersion`.
 - `kubeVersion: >=1.29.0-0`; templates only use current APIs (`networking.k8s.io/v1`, `autoscaling/v2`, `policy/v1`).
 - Secure defaults: pod runs as UID 10001, `readOnlyRootFilesystem`, all capabilities dropped, `automountServiceAccountToken: false`. The container gets `PORT` from `containerPort`; extra variables (e.g. `FIPE_API_TOKEN` from a Secret) go in `env`.
 - Probes: `startupProbe` and `livenessProbe` → `/health/live`, `readinessProbe` → `/health/ready`. `shutdownDelay` (default `5s`) is passed as `SHUTDOWN_DELAY` and must stay below `terminationGracePeriodSeconds` minus ~15s. The deployment always sets `PORT`, `SHUTDOWN_DELAY` and `OTEL_SERVICE_NAME`; tracing is enabled by adding `OTEL_EXPORTER_OTLP_ENDPOINT` to `env`.
@@ -99,6 +102,6 @@ make gen-docs     # regenerate README.md from values.yaml + README.md.gotmpl via
 
 ## Contribution workflow
 
-See `CONTRIBUTING.md` for the fork/branch/PR flow. Before committing run `make lint` and `make test` from the root. Update `app/CHANGELOG.md` and `app/Makefile`'s `VERSION` together for app changes. `REQUIREMENTS.md` documents environment setup with mise.
+See `CONTRIBUTING.md` for the fork/branch/PR flow. Before committing run `make lint` and `make test` from the root. Update `app/CHANGELOG.md` for app changes (`# Unreleased` until a release; then `make set-version` and the `# vX.Y.Z` section). `REQUIREMENTS.md` documents environment setup with mise.
 
 **Makefile help:** `make help` (the default goal) of every Makefile (root, `app/` and `helm-chart/`) is self-documented: it lists the targets by section and the overridable variables, read from the `## Description` comments. Put `## Description` on the line of a new target (`##@ Name` starts a section) and on the line above a new overridable `VAR ?= value` (on the same line the comment adds spaces to the value); plain explanations use a single `#`.

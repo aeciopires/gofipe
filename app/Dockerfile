@@ -3,7 +3,7 @@
 #----------------------------------
 # Builder stage (runs on the build host, cross-compiles to the target platform)
 #----------------------------------
-FROM --platform=$BUILDPLATFORM golang:1.27.4-alpine AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine AS builder
 
 WORKDIR /src
 
@@ -32,14 +32,18 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 #----------------------------------
 # Runtime stage
 #----------------------------------
-FROM alpine:3.24.4
+FROM alpine:3.25.0
 
+# Both come from the Makefile (VERSION file in the repository root).
 ARG VERSION=dev
+ARG BUILD_DATE=unknown
 
 # About image
 LABEL maintainer="Aécio Pires" \
-      date_create="11/16/2026" \
-      version="4.1.0" \
+      date_create="${BUILD_DATE}" \
+      version="${VERSION}" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.created="${BUILD_DATE}" \
       description="A web application that provides a user-friendly interface to search the Brazilian FIPE vehicle price table." \
       license="GPL-3.0" \
       org.opencontainers.image.source="https://github.com/aeciopires/gofipe" \

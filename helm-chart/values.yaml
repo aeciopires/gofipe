@@ -18,8 +18,8 @@ image:
   repository: aeciopires/gofipe
   # -- Pull policy of Docker image
   pullPolicy: IfNotPresent
-  # -- Docker image tag
-  tag: "4.1.0"
+  # -- Docker image tag. Leave empty to use the chart appVersion (written from the VERSION file of the repository root)
+  tag: ""
 
 # -- List of dockerconfig secrets names to use when pulling images
 imagePullSecrets: []

@@ -103,6 +103,8 @@ gofipe/
 │   └── docker-compose.yaml  # App + full observability stack together
 ├── helm-chart/          # Package to deploy the app on Kubernetes with Helm 4
 ├── scripts/deps.sh      # Checks/installs the development tools
+├── scripts/version.sh   # Reads, changes and checks the app version
+├── VERSION              # The app version (single source of truth)
 ├── mise.toml            # The exact versions of every development tool
 ├── Makefile             # make check-deps / make install-deps / ...
 └── docs/                # You are here

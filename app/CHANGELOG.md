@@ -3,6 +3,7 @@
 <!-- TOC -->
 
 - [Changelog](#changelog)
+- [v4.1.1](#v411)
 - [v4.1.0](#v410)
 - [v4.0.0](#v400)
 - [v3.0.0](#v300)
@@ -10,6 +11,23 @@
 - [v1.0.0](#v100)
 
 <!-- TOC -->
+
+# v4.1.1
+
+Date: 12/10/2026
+
+Release process:
+
+- The app version now lives only in the `VERSION` file of the repository root. `app/Makefile` reads it (binary, image tag), the Dockerfile labels `version`/`date_create` come from build args (`date_create` is now the build date in ISO 8601, and the labels `org.opencontainers.image.version`/`created` were added), `make compose-up` passes it to Docker Compose and the Helm chart uses `appVersion` (`image.tag` is now empty).
+- New `scripts/version.sh` and the targets `make version`, `make set-version NEW_VERSION=X.Y.Z` and `make check-version`. `make lint` and `make test` fail if the chart, the CHANGELOG or the docs disagree with `VERSION`, and `make -C helm-chart test` checks the image tag rendered by the chart.
+
+Dependencies and tools:
+
+- Go 1.27.4 -> 1.27.5 (builder `golang:1.27.5-alpine`), runtime image `alpine:3.24.4` -> `alpine:3.25.0`.
+- Go modules updated (OpenTelemetry 1.48.0, `otelhttp` 0.73.0, `otlploghttp` 0.24.0, among others). The `semconv` import moved from v1.43.0 to v1.45.0, the schema used by the OpenTelemetry SDK 1.48.0. The old import makes the resource merge fail with "conflicting Schema URL".
+- Docker Compose stack: Grafana 13.4.0, Loki 3.7.11, Tempo 3.1.2, OpenTelemetry Collector 0.166.0.
+- `mise.toml`: golangci-lint 2.16.0, govulncheck 1.10.0, Helm 4.3.3, helm-docs 1.15.1, kubectl 1.37.4, Trivy 0.77.0, hadolint 2.16.1, ShellCheck 0.12.0.
+- `scripts/deps.sh`: `grep -q` reads a here-string or a process substitution instead of a pipe (ShellCheck 0.12.0 rule SC2337: with `pipefail`, the exit status of `grep -q` in a pipe is subject to a race).
 
 # v4.1.0
 
