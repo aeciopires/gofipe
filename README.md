@@ -75,7 +75,7 @@ Install Docker: https://docs.docker.com/get-started/get-docker/
 Run the container
 
 ```bash
-docker run -d -p 8080:8080 --rm --name gofipe aeciopires/gofipe:4.1.0
+docker run -d -p 8080:8080 --rm --name gofipe aeciopires/gofipe:4.1.1
 ```
 
 Access the application:

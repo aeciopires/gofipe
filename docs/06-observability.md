@@ -245,7 +245,7 @@ To send traces from `make run` to the local stack: `OTEL_EXPORTER_OTLP_ENDPOINT=
 
 | Service | Version | URL | Role |
 |---------|---------|-----|------|
-| gofipe | 4.1.0 | http://localhost:8080 | The app |
+| gofipe | 4.1.1 | http://localhost:8080 | The app |
 | OpenTelemetry Collector (contrib) | 0.166.0 | `localhost:4317` (gRPC), `localhost:4318` (HTTP) | Receives traces/logs and forwards them |
 | Prometheus | v3.16.0 | http://localhost:9090 | Metrics (+ exemplars, + span metrics from Tempo) |
 | Loki | 3.7.11 | http://localhost:3100 | Logs |

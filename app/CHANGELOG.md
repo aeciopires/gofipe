@@ -3,7 +3,7 @@
 <!-- TOC -->
 
 - [Changelog](#changelog)
-- [Unreleased](#unreleased)
+- [v4.1.1](#v411)
 - [v4.1.0](#v410)
 - [v4.0.0](#v400)
 - [v3.0.0](#v300)
@@ -12,7 +12,7 @@
 
 <!-- TOC -->
 
-# Unreleased
+# v4.1.1
 
 Date: 12/10/2026
 
