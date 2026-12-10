@@ -43,7 +43,7 @@ git branch
 
 ```bash
 make lint   # golangci-lint, hadolint, shellcheck, helm lint --strict
-make test   # go test -race, helm template and the image tag check against VERSION
+make test   # go test -race (needs gcc; without it the tests run without -race), helm template and the image tag check against VERSION
 make -C app vuln
 ```
 

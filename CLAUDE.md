@@ -30,7 +30,7 @@ All commands run from `app/` (`make help` lists everything).
 cd app
 make run            # go run . — serves on :8080 (PORT env var overrides)
 make build          # bin/gofipe with -ldflags "-X main.appVersion=$(VERSION)" (VERSION read from ../VERSION)
-make test           # go test -race ./...
+make test           # go test -race ./... (without -race and with a warning when there is no C compiler: -race needs cgo)
 make lint           # golangci-lint (config: .golangci.yml) + hadolint Dockerfile
 make vuln           # govulncheck
 make update-deps    # go get -u ./... && go mod tidy

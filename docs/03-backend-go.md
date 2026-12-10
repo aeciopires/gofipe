@@ -220,7 +220,7 @@ The code follows the [Modern Go Guidelines](https://github.com/JetBrains/go-mode
 
 ```bash
 cd app
-make test    # go test -race ./...  (-race also detects concurrency bugs)
+make test    # go test -race ./...  (-race also detects concurrency bugs; it needs a C compiler such as gcc, without one the tests run without -race)
 make cover   # shows the coverage per function
 ```
 

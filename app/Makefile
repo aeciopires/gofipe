@@ -86,8 +86,14 @@ run: ## Run the app locally on http://localhost:8080 (PORT env var overrides)
 build: ## Build the binary into bin/gofipe
 	CGO_ENABLED=0 $(MISE_EXEC) go build -trimpath -ldflags "$(LDFLAGS)" -o $(BIN_FILE) .
 
-test: ## Run unit tests with the race detector
-	$(MISE_EXEC) go test -race -count=1 ./...
+# The race detector (-race) needs cgo, that is, a C compiler such as gcc or clang.
+# "go env CGO_ENABLED" prints 0 when there is no C compiler: then the tests run
+# without -race and a warning is shown (install gcc to enable it).
+test: ## Run unit tests (with the race detector when a C compiler is available)
+	@if [ "$$($(MISE_EXEC) go env CGO_ENABLED)" = "1" ]; then race="-race"; else \
+	  race=""; echo "[WARN] cgo is disabled (no C compiler such as gcc): running the tests without -race"; fi; \
+	echo "go test $$race -count=1 ./..."; \
+	$(MISE_EXEC) go test $$race -count=1 ./...
 
 cover: ## Run tests and show coverage per function
 	$(MISE_EXEC) go test -count=1 -coverprofile=bin/coverage.out ./...

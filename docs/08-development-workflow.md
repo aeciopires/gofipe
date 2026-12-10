@@ -74,7 +74,7 @@ The Makefiles call tools through `mise exec --`, so the pinned versions are alwa
 
 | Tool | Checks | Analogy |
 |------|--------|---------|
-| `go test -race` | The code does what we expect, without data races | A test drive |
+| `go test -race` | The code does what we expect, without data races (`-race` needs a C compiler such as gcc; `make test` skips it with a warning when there is none) | A test drive |
 | `golangci-lint` | Bugs, unhandled errors, security smells, style (`app/.golangci.yml`) | A proofreader |
 | `govulncheck` | Known vulnerabilities in Go and the libraries | A recall notice check |
 | `hadolint` | Dockerfile best practices | A building inspector |
