@@ -10,16 +10,16 @@
 
 [tools]
 # Go toolchain used to build and test app/
-go = "1.27.4"
+go = "1.27.5"
 # Go linters / security scanners
-golangci-lint = "2.15.0"
-"go:golang.org/x/vuln/cmd/govulncheck" = "1.9.0"
+golangci-lint = "2.16.0"
+"go:golang.org/x/vuln/cmd/govulncheck" = "1.10.0"
 # Kubernetes / Helm (Helm 4 is required; Helm 3 is no longer supported)
-helm = "4.3.2"
-helm-docs = "1.14.2"
-kubectl = "1.37.2"
+helm = "4.3.3"
+helm-docs = "1.15.1"
+kubectl = "1.37.4"
 # Container image tooling
-trivy = "0.76.2"
-hadolint = "2.15.1"
+trivy = "0.77.0"
+hadolint = "2.16.1"
 # Shell script linting
-shellcheck = "0.11.0"
+shellcheck = "0.12.0"

@@ -73,7 +73,7 @@ detect_platform() {
       OS_NAME="ubuntu"
       if [ "${ID:-}" != "ubuntu" ]; then
         platform_error "Unsupported Linux distribution '${ID:-unknown}'. Supported: Ubuntu ${SUPPORTED_UBUNTU_VERSIONS}."
-      elif ! echo " ${SUPPORTED_UBUNTU_VERSIONS} " | grep -q " ${VERSION_ID:-none} "; then
+      elif ! grep -q " ${VERSION_ID:-none} " <<<" ${SUPPORTED_UBUNTU_VERSIONS} "; then
         platform_error "Unsupported Ubuntu version '${VERSION_ID:-unknown}'. Supported: ${SUPPORTED_UBUNTU_VERSIONS}."
       fi
       if [ "${arch}" != "x86_64" ]; then
@@ -149,7 +149,7 @@ check_mise_tools() {
   cd "${REPO_ROOT}"
   # 'mise trust --show' prints paths with $HOME abbreviated as '~'.
   local short_root="${REPO_ROOT/#${HOME}/\~}"
-  if ! mise trust --show 2>/dev/null | grep -Eq "^(${REPO_ROOT}|${short_root})(/mise.toml)?: trusted"; then
+  if ! grep -Eq "^(${REPO_ROOT}|${short_root})(/mise.toml)?: trusted" < <(mise trust --show 2>/dev/null); then
     warn "mise.toml is not trusted yet. Run: mise trust ${REPO_ROOT}/mise.toml"
   fi
 

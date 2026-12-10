@@ -58,17 +58,17 @@ Both targets are also available inside `app/` and `helm-chart/` (they delegate t
 
 | Tool | Version | Used for |
 |------|---------|----------|
-| [Go](https://go.dev) | 1.27.4 | Building and testing `app/` |
-| [golangci-lint](https://golangci-lint.run) | 2.15.0 | `make -C app lint` |
-| [govulncheck](https://go.dev/doc/tutorial/govulncheck) | 1.9.0 | `make -C app vuln` |
-| [Helm](https://helm.sh) | **4.3.2** | Deploying `helm-chart/` (**Helm 3 is no longer supported**) |
-| [helm-docs](https://github.com/norwoodj/helm-docs) | 1.14.2 | `make -C helm-chart gen-docs` |
-| [kubectl](https://kubernetes.io/docs/reference/kubectl/) | 1.37.2 | Talking to Kubernetes clusters |
-| [Trivy](https://trivy.dev) | 0.76.2 | Scanning the Docker image (`make -C app scan`) |
-| [hadolint](https://github.com/hadolint/hadolint) | 2.15.1 | Linting the `Dockerfile` |
-| [ShellCheck](https://www.shellcheck.net) | 0.11.0 | Linting `scripts/*.sh` |
+| [Go](https://go.dev) | 1.27.5 | Building and testing `app/` |
+| [golangci-lint](https://golangci-lint.run) | 2.16.0 | `make -C app lint` |
+| [govulncheck](https://go.dev/doc/tutorial/govulncheck) | 1.10.0 | `make -C app vuln` |
+| [Helm](https://helm.sh) | **4.3.3** | Deploying `helm-chart/` (**Helm 3 is no longer supported**) |
+| [helm-docs](https://github.com/norwoodj/helm-docs) | 1.15.1 | `make -C helm-chart gen-docs` |
+| [kubectl](https://kubernetes.io/docs/reference/kubectl/) | 1.37.4 | Talking to Kubernetes clusters |
+| [Trivy](https://trivy.dev) | 0.77.0 | Scanning the Docker image (`make -C app scan`) |
+| [hadolint](https://github.com/hadolint/hadolint) | 2.16.1 | Linting the `Dockerfile` |
+| [ShellCheck](https://www.shellcheck.net) | 0.12.0 | Linting `scripts/*.sh` |
 
-Docker images used by the project (pinned in `app/Dockerfile` and `app/docker-compose.yaml`): `golang:1.27.4-alpine`, `alpine:3.24.4`, `prom/prometheus:v3.16.0`, `grafana/grafana:13.3.1`, `grafana/loki:3.7.10`, `grafana/tempo:3.1.1`, `jaegertracing/jaeger:2.23.0`, `otel/opentelemetry-collector-contrib:0.165.0`.
+Docker images used by the project (pinned in `app/Dockerfile` and `app/docker-compose.yaml`): `golang:1.27.5-alpine`, `alpine:3.25.0`, `prom/prometheus:v3.16.0`, `grafana/grafana:13.4.0`, `grafana/loki:3.7.11`, `grafana/tempo:3.1.2`, `jaegertracing/jaeger:2.23.0`, `otel/opentelemetry-collector-contrib:0.166.0`.
 
 # Docker and Docker Compose (installed separately)
 
@@ -112,8 +112,8 @@ Check it:
 ```bash
 cd gofipe
 mise ls --current   # lists the tools and versions of this repository
-go version          # go1.27.4
-helm version        # v4.3.2
+go version          # go1.27.5
+helm version        # v4.3.3
 ```
 
 ## Updating tool versions

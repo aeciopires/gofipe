@@ -3,7 +3,7 @@
 #----------------------------------
 # Builder stage (runs on the build host, cross-compiles to the target platform)
 #----------------------------------
-FROM --platform=$BUILDPLATFORM golang:1.27.4-alpine AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine AS builder
 
 WORKDIR /src
 
@@ -32,7 +32,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 #----------------------------------
 # Runtime stage
 #----------------------------------
-FROM alpine:3.24.4
+FROM alpine:3.25.0
 
 ARG VERSION=dev
 

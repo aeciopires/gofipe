@@ -35,11 +35,11 @@
 
 ```mermaid
 flowchart LR
-    subgraph "Stage 1: builder (golang:1.27.4-alpine, ~300 MB)"
+    subgraph "Stage 1: builder (golang:1.27.5-alpine, ~300 MB)"
         SRC["go.mod, go.sum<br/>*.go, templates/, static/"] --> DL["go mod download<br/>(cached layer)"]
         DL --> BUILD["go build -trimpath<br/>CGO_ENABLED=0<br/>GOOS/GOARCH = target"]
     end
-    subgraph "Stage 2: runtime (alpine:3.24.4, ~27 MB in total)"
+    subgraph "Stage 2: runtime (alpine:3.25.0, ~27 MB in total)"
         BIN["/app/gofipe<br/>(single binary with<br/>embedded HTML/CSS/JS)"]
         CA["ca-certificates<br/>(for HTTPS to FIPE)"]
         USER["user 10001 (non-root)"]
@@ -65,13 +65,13 @@ flowchart LR
 ```mermaid
 flowchart LR
     subgraph "Docker network: mynet"
-        A["gofipe:4.1.0<br/>:8080"] -- "OTLP" --> C["otel-collector:0.165.0<br/>:4317 / :4318"]
-        C --> T["tempo:3.1.1<br/>:3200"]
+        A["gofipe:4.1.0<br/>:8080"] -- "OTLP" --> C["otel-collector:0.166.0<br/>:4317 / :4318"]
+        C --> T["tempo:3.1.2<br/>:3200"]
         C --> J["jaeger:2.23.0<br/>:16686"]
-        C --> L["loki:3.7.10<br/>:3100"]
+        C --> L["loki:3.7.11<br/>:3100"]
         P["prometheus:v3.16.0<br/>:9090"] -- "scrape /metrics" --> A
         T -- "span metrics" --> P
-        G["grafana:13.3.1<br/>:3000"] --> P
+        G["grafana:13.4.0<br/>:3000"] --> P
         G --> L
         G --> T
     end

@@ -3,6 +3,7 @@
 <!-- TOC -->
 
 - [Changelog](#changelog)
+- [Unreleased](#unreleased)
 - [v4.1.0](#v410)
 - [v4.0.0](#v400)
 - [v3.0.0](#v300)
@@ -10,6 +11,18 @@
 - [v1.0.0](#v100)
 
 <!-- TOC -->
+
+# Unreleased
+
+Date: 12/10/2026
+
+Dependencies and tools:
+
+- Go 1.27.4 -> 1.27.5 (builder `golang:1.27.5-alpine`), runtime image `alpine:3.24.4` -> `alpine:3.25.0`.
+- Go modules updated (OpenTelemetry 1.48.0, `otelhttp` 0.73.0, `otlploghttp` 0.24.0, among others). The `semconv` import moved from v1.43.0 to v1.45.0, the schema used by the OpenTelemetry SDK 1.48.0. The old import makes the resource merge fail with "conflicting Schema URL".
+- Docker Compose stack: Grafana 13.4.0, Loki 3.7.11, Tempo 3.1.2, OpenTelemetry Collector 0.166.0.
+- `mise.toml`: golangci-lint 2.16.0, govulncheck 1.10.0, Helm 4.3.3, helm-docs 1.15.1, kubectl 1.37.4, Trivy 0.77.0, hadolint 2.16.1, ShellCheck 0.12.0.
+- `scripts/deps.sh`: `grep -q` reads a here-string or a process substitution instead of a pipe (ShellCheck 0.12.0 rule SC2337: with `pipefail`, the exit status of `grep -q` in a pipe is subject to a race).
 
 # v4.1.0
 
