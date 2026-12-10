@@ -34,12 +34,16 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 #----------------------------------
 FROM alpine:3.25.0
 
+# Both come from the Makefile (VERSION file in the repository root).
 ARG VERSION=dev
+ARG BUILD_DATE=unknown
 
 # About image
 LABEL maintainer="Aécio Pires" \
-      date_create="11/16/2026" \
-      version="4.1.0" \
+      date_create="${BUILD_DATE}" \
+      version="${VERSION}" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.created="${BUILD_DATE}" \
       description="A web application that provides a user-friendly interface to search the Brazilian FIPE vehicle price table." \
       license="GPL-3.0" \
       org.opencontainers.image.source="https://github.com/aeciopires/gofipe" \

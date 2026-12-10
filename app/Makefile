@@ -3,8 +3,14 @@
 #---------------------------
 # Compatible with GNU Make 3.81+ (the version shipped with macOS).
 
-# Change the value according to new releases
-VERSION := 4.1.0
+# Single source of truth: the VERSION file in the repository root.
+# To release a new version run "make set-version NEW_VERSION=X.Y.Z" in the root.
+VERSION := $(shell ../scripts/version.sh get)
+ifeq ($(VERSION),)
+$(error Invalid or missing ../VERSION file. See scripts/version.sh)
+endif
+# Build date written in the "date_create" and "org.opencontainers.image.created" labels
+BUILD_DATE := $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 
 APP_NAME := gofipe
 BIN_FILE := bin/$(APP_NAME)
@@ -33,7 +39,7 @@ LDFLAGS := -s -w -X main.appVersion=$(VERSION)
 # https://docs.docker.com/reference/cli/docker/buildx/build
 
 .PHONY: help check-deps install-deps requirements run build test cover lint vuln fmt \
-        update-deps clean image image-local scan up down logs recreate compose-up compose-down
+        update-deps clean version image image-local scan up down logs recreate compose-up compose-down
 
 #---------------------------
 # HELP / DEPENDENCIES
@@ -101,6 +107,9 @@ update-deps: ## Update Go module dependencies to their latest versions
 	$(MISE_EXEC) go get -u ./...
 	$(MISE_EXEC) go mod tidy
 
+version: ## Print the version read from ../VERSION
+	@echo $(VERSION)
+
 clean: ## Remove build artifacts
 	rm -rf bin/
 
@@ -121,13 +130,14 @@ image: check-deps ## Build and push the multi-arch image to Docker Hub, then sca
 	docker buildx build --builder $(BUILDER_NAME) --push \
 	  --platform="$(SUPPORTED_PLATFORMS)" \
 	  --build-arg VERSION=$(VERSION) \
+	  --build-arg BUILD_DATE=$(BUILD_DATE) \
 	  -t "$$user/$(APP_NAME):$(VERSION)" \
 	  -t "$$user/$(APP_NAME):latest" \
 	  -f $(PATH_DOCKERFILE) .; \
 	$(MISE_EXEC) trivy image "$$user/$(APP_NAME):$(VERSION)"
 
 image-local: ## Build the image for the local platform only (no push)
-	docker build --build-arg VERSION=$(VERSION) -t $(IMAGE):$(VERSION) -f $(PATH_DOCKERFILE) .
+	docker build --build-arg VERSION=$(VERSION) --build-arg BUILD_DATE=$(BUILD_DATE) -t $(IMAGE):$(VERSION) -f $(PATH_DOCKERFILE) .
 
 scan: ## Scan the local image with trivy (run image-local first)
 	$(MISE_EXEC) trivy image --severity HIGH,CRITICAL $(IMAGE):$(VERSION)
@@ -154,8 +164,9 @@ recreate: ## Recreate the container
 
 ##@ Observability stack (Docker Compose)
 
+# The compose file reads the version and the build date from these variables.
 compose-up: ## Start gofipe + OTel Collector, Prometheus, Loki, Tempo, Jaeger, Grafana (Docker Compose)
-	docker compose up -d --build
+	GOFIPE_VERSION=$(VERSION) BUILD_DATE=$(BUILD_DATE) docker compose up -d --build
 
 compose-down: ## Stop the Docker Compose stack
-	docker compose down
+	GOFIPE_VERSION=$(VERSION) docker compose down

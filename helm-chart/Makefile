@@ -16,7 +16,7 @@ MISE_EXEC ?= mise exec --
 HELM      := $(MISE_EXEC) helm
 HELM_DOCS := $(MISE_EXEC) helm-docs
 
-.PHONY: help check-deps install-deps check-helm lint template dry-run install uninstall package gen-docs
+.PHONY: help check-deps install-deps check-helm check-version test lint template dry-run install uninstall package gen-docs
 
 ##@ General
 
@@ -53,8 +53,20 @@ check-helm:
 
 ##@ Chart
 
-lint: check-helm ## Lint the chart (strict mode)
+lint: check-helm check-version ## Lint the chart (strict mode) and check appVersion against ../VERSION
 	$(HELM) lint --strict .
+
+check-version: ## Check that appVersion matches ../VERSION and image.tag is empty
+	@../scripts/version.sh check
+
+# The rendered image must be "<repository>:<VERSION>" (image.tag defaults to appVersion).
+test: check-helm check-version ## Render the chart and check the image tag against ../VERSION
+	@version="$$(../scripts/version.sh get)"; \
+	image="$$($(HELM) template $(RELEASE) . --namespace $(NAMESPACE) | awk '$$1 == "image:" { gsub(/"/, "", $$2); print $$2; exit }')"; \
+	if [ "$$image" != "aeciopires/gofipe:$$version" ]; then \
+	  echo "[ERROR] rendered image is '$$image', expected 'aeciopires/gofipe:$$version'"; exit 1; \
+	fi; \
+	echo "[OK] rendered image: $$image"
 
 template: check-helm ## Render the manifests locally
 	$(HELM) template $(RELEASE) . --namespace $(NAMESPACE)

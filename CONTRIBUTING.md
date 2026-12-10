@@ -43,16 +43,16 @@ git branch
 
 ```bash
 make lint   # golangci-lint, hadolint, shellcheck, helm lint --strict
-make test   # go test -race and helm template
+make test   # go test -race, helm template and the image tag check against VERSION
 make -C app vuln
 ```
 
-- When releasing a new app version, update together (see [docs/08-development-workflow.md](docs/08-development-workflow.md#releasing-a-new-version)):
-  - `VERSION` in [app/Makefile](app/Makefile);
-  - the `version`/`date_create` labels in [app/Dockerfile](app/Dockerfile);
-  - the image tag and `VERSION` build arg in [app/docker-compose.yaml](app/docker-compose.yaml);
-  - `image.tag` in [helm-chart/values.yaml](helm-chart/values.yaml) and `appVersion` (plus `version` if the chart changed) in [helm-chart/Chart.yaml](helm-chart/Chart.yaml), then `make -C helm-chart gen-docs`.
-- Update the [app/CHANGELOG.md](app/CHANGELOG.md) file.
+- When releasing a new app version (see [docs/08-development-workflow.md](docs/08-development-workflow.md#releasing-a-new-version)):
+  - run `make set-version NEW_VERSION=X.Y.Z` in the root. It writes the [VERSION](VERSION) file (the single source of truth) and updates `appVersion` in [helm-chart/Chart.yaml](helm-chart/Chart.yaml) and the image tag shown in the docs. The binary, the image tag, the Docker labels and Docker Compose read the version from the `VERSION` file;
+  - add the `# vX.Y.Z` section to [app/CHANGELOG.md](app/CHANGELOG.md);
+  - bump `version` in [helm-chart/Chart.yaml](helm-chart/Chart.yaml) if the chart changed, then run `make -C helm-chart gen-docs`;
+  - `make check-version` (also run by `make lint` and `make test`) fails if any of these files is out of sync with `VERSION`.
+- For changes that are not released yet, update the `# Unreleased` section of the [app/CHANGELOG.md](app/CHANGELOG.md) file.
 - Commit the changes to the branch.
 - Push files to repository remote with command:
 

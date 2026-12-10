@@ -55,7 +55,8 @@ Run `make help` in any of the three directories to see the list.
 |-----------|--------|--------------|
 | `/` | `check-deps` | Checks every required tool (also in `app/` and `helm-chart/`) |
 | `/` | `install-deps` | Installs every required tool except Docker |
-| `/` | `lint` / `test` | Runs everything for `app/` and `helm-chart/` |
+| `/` | `lint` / `test` | Runs everything for `app/` and `helm-chart/` (including the version check) |
+| `/` | `version` / `set-version` / `check-version` | Prints, changes (`NEW_VERSION=X.Y.Z`) and checks the app version of the `VERSION` file |
 | `app/` | `run` | `go run .` |
 | `app/` | `build` | Builds `bin/gofipe` |
 | `app/` | `test` / `cover` | Tests with race detector / coverage |
@@ -65,6 +66,7 @@ Run `make help` in any of the three directories to see the list.
 | `app/` | `image` | Multi-arch build + push to Docker Hub + Trivy |
 | `app/` | `compose-up` / `compose-down` | App + OTel Collector, Prometheus, Loki, Tempo, Jaeger and Grafana |
 | `helm-chart/` | `lint`, `template`, `dry-run`, `install`, `uninstall`, `package`, `gen-docs` | Helm 4 operations |
+| `helm-chart/` | `check-version` / `test` | Checks `appVersion` against `VERSION` / renders the chart and checks the image tag |
 
 The Makefiles call tools through `mise exec --`, so the pinned versions are always used. To use whatever is on your `PATH`, pass `MISE_EXEC=` (e.g. `make -C app test MISE_EXEC=`).
 
@@ -90,19 +92,34 @@ The Makefiles call tools through `mise exec --`, so the pinned versions are alwa
 
 ## Releasing a new version
 
-The version is written in several places on purpose (there is no single source of truth). Update them together:
+> **Analogy – the price tag of a shop.** The price is written once, in the system of the shop. The shelf label, the receipt and the website read it from there. Nobody writes the price by hand in each place, so they never disagree.
+
+The app version lives in a single file: [VERSION](../VERSION), in the repository root (plain `X.Y.Z`, without the `v` prefix). Everything else reads it:
 
 ```mermaid
 flowchart TD
-    V["New app version X.Y.Z"] --> M["app/Makefile → VERSION"]
-    V --> D["app/Dockerfile → LABEL version / date_create"]
-    V --> C["app/docker-compose.yaml → image tag + build arg"]
-    V --> CH["app/CHANGELOG.md → new section"]
-    V --> H["helm-chart/values.yaml → image.tag<br/>helm-chart/Chart.yaml → appVersion"]
-    H --> HV["helm-chart/Chart.yaml → version<br/>(bump if the chart changed)"]
-    HV --> GD["make -C helm-chart gen-docs"]
+    V["VERSION<br/>(X.Y.Z)"] --> M["app/Makefile<br/>binary -ldflags, image tag"]
+    M --> D["app/Dockerfile<br/>labels version, date_create,<br/>org.opencontainers.image.*"]
+    M --> C["app/docker-compose.yaml<br/>GOFIPE_VERSION (make compose-up)"]
+    V -- "make set-version" --> H["helm-chart/Chart.yaml → appVersion<br/>(values.yaml image.tag stays empty)"]
+    V -- "make set-version" --> DOC["README.md and docs<br/>image tag in the examples"]
+    V -. "make check-version" .-> CK{"everything<br/>matches?"}
 ```
 
-Then run `make -C app image` to build, push and scan the multi-arch image.
+To release version `X.Y.Z`:
+
+```bash
+make set-version NEW_VERSION=X.Y.Z   # VERSION, Chart.yaml appVersion and the docs
+# add the "# vX.Y.Z" section to app/CHANGELOG.md
+# bump "version" in helm-chart/Chart.yaml if the chart changed, then:
+make -C helm-chart gen-docs
+make lint test                       # both run make check-version
+```
+
+`make check-version` fails when `Chart.yaml` `appVersion`, the empty `image.tag`, the CHANGELOG section or the image tag in the docs disagree with `VERSION`. The chart has its own `version`, bumped by hand: it is not the app version.
+
+After the merge, run `make -C app image` to build, push and scan the multi-arch image.
+
+Running `docker compose up` directly in `app/` (without `make compose-up`) builds the image tagged `dev`, because Docker Compose cannot read the `VERSION` file.
 
 Back to the [index](README.md).

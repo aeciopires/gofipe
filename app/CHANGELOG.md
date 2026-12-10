@@ -16,6 +16,11 @@
 
 Date: 12/10/2026
 
+Release process:
+
+- The app version now lives only in the `VERSION` file of the repository root. `app/Makefile` reads it (binary, image tag), the Dockerfile labels `version`/`date_create` come from build args (`date_create` is now the build date in ISO 8601, and the labels `org.opencontainers.image.version`/`created` were added), `make compose-up` passes it to Docker Compose and the Helm chart uses `appVersion` (`image.tag` is now empty).
+- New `scripts/version.sh` and the targets `make version`, `make set-version NEW_VERSION=X.Y.Z` and `make check-version`. `make lint` and `make test` fail if the chart, the CHANGELOG or the docs disagree with `VERSION`, and `make -C helm-chart test` checks the image tag rendered by the chart.
+
 Dependencies and tools:
 
 - Go 1.27.4 -> 1.27.5 (builder `golang:1.27.5-alpine`), runtime image `alpine:3.24.4` -> `alpine:3.25.0`.

@@ -1,6 +1,7 @@
 # gofipe + full observability stack (metrics, logs and traces).
 #
-#   make compose-up     # or: docker compose up -d --build
+#   make compose-up     # uses the version of the VERSION file in the repository root
+#                       # ("docker compose up -d --build" alone builds the image tagged "dev")
 #
 #   gofipe ........... http://localhost:8080
 #   Grafana .......... http://localhost:3000  (admin / admin) - dashboards in folder "gofipe"
@@ -30,8 +31,11 @@ services:
     build:
       context: '.'
       args:
-        VERSION: "4.1.0"
-    image: aeciopires/gofipe:4.1.0
+        # "make compose-up" sets both from the VERSION file in the repository root.
+        # Running "docker compose" directly builds the image tagged "dev".
+        VERSION: "${GOFIPE_VERSION:-dev}"
+        BUILD_DATE: "${BUILD_DATE:-unknown}"
+    image: aeciopires/gofipe:${GOFIPE_VERSION:-dev}
     environment:
       - PORT=8080
       # OpenTelemetry: traces and logs are sent to the collector (OTLP/HTTP).
