@@ -1,97 +1,715 @@
-:root{
-  --bg-day: #f8fafc;
-  --card-day: #ffffff;
-  --text-day: #0f172a;
+/*
+ * gofipe – Material 3 (Material You) styles, light and dark.
+ *
+ * Self-contained: no CSS framework, no web fonts, no CDN.
+ * Color tokens were generated with @material/material-color-utilities
+ * (SchemeTonalSpot, seed #2563EB). Each token holds its light and dark
+ * value through light-dark(): the active one comes from color-scheme.
+ * The default theme is dark; the toggle switches to light and the choice is
+ * saved in the browser (theme.js sets [data-theme] before the first paint).
+ */
 
-  --bg-night: #0b1220;
-  --card-night: #0f172a;
-  --text-night: #e6eef8;
+:root {
+  color-scheme: dark; /* default theme */
 
-  --accent: #2563eb;
-  --accent-2: #7c3aed;
-  --sun-color: #f6c343;
-  --moon-color: #9be3ff;
+  /* --- Color roles (md.sys.color.*) --- */
+  --md-sys-color-primary: light-dark(#4b5c92, #b4c5ff);
+  --md-sys-color-on-primary: light-dark(#ffffff, #1a2d60);
+  --md-sys-color-primary-container: light-dark(#dbe1ff, #324478);
+  --md-sys-color-on-primary-container: light-dark(#324478, #dbe1ff);
+  --md-sys-color-secondary: light-dark(#595e72, #c1c5dd);
+  --md-sys-color-on-secondary: light-dark(#ffffff, #2b3042);
+  --md-sys-color-secondary-container: light-dark(#dde1f9, #414659);
+  --md-sys-color-on-secondary-container: light-dark(#414659, #dde1f9);
+  --md-sys-color-tertiary: light-dark(#745470, #e2bbdb);
+  --md-sys-color-on-tertiary: light-dark(#ffffff, #422741);
+  --md-sys-color-tertiary-container: light-dark(#ffd6f8, #5a3d58);
+  --md-sys-color-on-tertiary-container: light-dark(#5a3d58, #ffd6f8);
+  --md-sys-color-error: light-dark(#ba1a1a, #ffb4ab);
+  --md-sys-color-on-error: light-dark(#ffffff, #690005);
+  --md-sys-color-error-container: light-dark(#ffdad6, #93000a);
+  --md-sys-color-on-error-container: light-dark(#93000a, #ffdad6);
+  --md-sys-color-surface: light-dark(#faf8ff, #121318);
+  --md-sys-color-on-surface: light-dark(#1a1b21, #e3e2e9);
+  --md-sys-color-on-surface-variant: light-dark(#45464f, #c5c6d0);
+  --md-sys-color-surface-container-lowest: light-dark(#ffffff, #0d0e13);
+  --md-sys-color-surface-container-low: light-dark(#f4f3fa, #1a1b21);
+  --md-sys-color-surface-container: light-dark(#eeedf4, #1e1f25);
+  --md-sys-color-surface-container-high: light-dark(#e8e7ef, #292a2f);
+  --md-sys-color-surface-container-highest: light-dark(#e3e2e9, #34343a);
+  --md-sys-color-inverse-surface: light-dark(#2f3036, #e3e2e9);
+  --md-sys-color-inverse-on-surface: light-dark(#f1f0f7, #2f3036);
+  --md-sys-color-inverse-primary: light-dark(#b4c5ff, #4b5c92);
+  --md-sys-color-outline: light-dark(#757680, #8f909a);
+  --md-sys-color-outline-variant: light-dark(#c5c6d0, #45464f);
+  --md-sys-color-shadow: #000000;
+
+  /* --- Typography (md.sys.typescale.*), system fonts only --- */
+  --md-ref-typeface: Roboto, "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --md-ref-typeface-mono: "Roboto Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* --- Shape (md.sys.shape.corner.*) --- */
+  --md-sys-shape-corner-extra-small: 4px;
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-full: 9999px;
+
+  /* --- Elevation (md.sys.elevation.level1/3) --- */
+  --md-sys-elevation-1: 0 1px 2px rgb(0 0 0 / 30%), 0 1px 3px 1px rgb(0 0 0 / 15%);
+  --md-sys-elevation-3: 0 1px 3px rgb(0 0 0 / 30%), 0 4px 8px 3px rgb(0 0 0 / 15%);
+
+  /* --- Motion (md.sys.motion.*) --- */
+  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-duration-short: 150ms;
+  --md-sys-motion-duration-medium: 300ms;
+
+  /* --- State layers (md.sys.state.*) --- */
+  --md-sys-state-hover: 8%;
+  --md-sys-state-focus: 10%;
+  --md-sys-state-pressed: 10%;
 }
 
-/* Night theme overrides */
-body{background:var(--bg-night);color:var(--text-night);font-family:Inter,system-ui,Arial;margin:0}
-.card{background:var(--card-night);border-radius:12px;border:0}
-.card-header{background:transparent;border-bottom:0;color:var(--text-night)}
-.form-label{color:var(--text-night)}
-.form-select{background:white;color:#212529;border:1px solid rgba(255,255,255,0.06)}
-.result-box{background:rgba(255,255,255,0.02);color:white;padding:18px;border-radius:8px;}
-#resPrice {
-  color: var(--success-color);
-  font-size: 2rem;
-  font-weight: 800;
+/* Theme chosen by the user (saved in localStorage, applied by theme.js). */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface);
+  font-size: 1rem;
+  line-height: 1.5;
 }
 
-#resDesc {
-  color: white;
+h1, h2, h3, p, dl, dd, figure { margin: 0; }
+
+a {
+  color: var(--md-sys-color-primary);
+  text-underline-offset: 0.15em;
 }
 
-#resRef {
-  color: white;
+a:hover { text-decoration-thickness: 2px; }
+
+/* One visible focus indicator for every interactive element (WCAG 2.4.7). */
+:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
 }
 
-.text-muted {
-  --bs-text-opacity: 1;
-  color: #e9ecef !important;
+main:focus { outline: none; }
+
+[hidden] { display: none !important; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
-/* Theme switch */
-.theme-switch{display:inline-block;position:relative}
-.theme-switch input{display:none}
-.theme-switch{display:inline-flex;align-items:center;gap:8px}
-.theme-switch input{display:none}
-.theme-switch .switch{order:1;width:42px;height:24px;background:#cbd5e1;border-radius:999px;display:inline-block;position:relative}
-.theme-switch .switch:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:all .2s}
-.theme-switch input:checked + .switch{background:var(--accent)}
-.theme-switch input:checked + .switch:after{transform:translateX(18px)}
-
-/* icons */
-.theme-switch .icon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;color:currentColor;opacity:.5;transition:all .2s;order:0}
-.theme-switch .icon-sun{order:2;margin-right:4px}
-.theme-switch .icon-moon{order:0;margin-left:4px}
-
-/* when unchecked (day), emphasize sun */
-.theme-switch input:not(:checked) ~ .icon-sun{opacity:1;color:var(--sun-color)}
-.theme-switch input:not(:checked) ~ .icon-moon{opacity:.3;color:inherit}
-
-/* when checked (night), emphasize moon */
-.theme-switch input:checked ~ .icon-moon{opacity:1;color:var(--moon-color)}
-.theme-switch input:checked ~ .icon-sun{opacity:.3;color:inherit}
-
-/* Day theme overrides */
-body.theme-day{background:var(--bg-day);color:var(--text-day)}
-body.theme-day .card{background:var(--card-day)}
-body.theme-day .form-label{color:var(--text-day)}
-body.theme-day .form-select{color:var(--text-day);border:1px solid rgba(15,23,42,0.06)}
-body.theme-day .result-box{background:rgba(92, 90, 90, 0.02);color:black;padding:18px;border-radius:8px}
-body.theme-day #resPrice {
-  color: var(--success-color);
-  font-size: 2rem;
-  font-weight: 800;
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  z-index: 10;
+  padding: 12px 16px;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-weight: 500;
 }
 
-body.theme-day .card-header{background:transparent;border-bottom:0;color:var(--text-day)}
+.skip-link:focus { top: 8px; }
 
-body.theme-day #resDesc {
-  color: black;
+/* ---------- Type scale ---------- */
+
+.display-small { font-size: 2.25rem; line-height: 2.75rem; font-weight: 400; }
+.title-large { font-size: 1.375rem; line-height: 1.75rem; font-weight: 400; }
+.title-medium { font-size: 1rem; line-height: 1.5rem; font-weight: 500; letter-spacing: 0.009em; }
+.label-large { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; letter-spacing: 0.006em; }
+.body-medium { font-size: 0.875rem; line-height: 1.25rem; letter-spacing: 0.018em; }
+.body-small { font-size: 0.75rem; line-height: 1rem; letter-spacing: 0.033em; }
+.on-surface-variant { color: var(--md-sys-color-on-surface-variant); }
+
+/* ---------- Top app bar ---------- */
+
+.top-app-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 8px 8px 16px;
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
 }
 
-body.theme-day #resRef {
-  color: black;
+.top-app-bar__logo { flex: none; border-radius: var(--md-sys-shape-corner-small); }
+
+.top-app-bar__title {
+  flex: 1;
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+  font-weight: 400;
 }
 
-body.theme-day .text-muted {
-  --bs-text-opacity: 1;
-  color: #070c11ff !important;
+.top-app-bar__subtitle {
+  margin-left: 8px;
+  font-size: 0.875rem;
+  color: var(--md-sys-color-on-surface-variant);
 }
 
-/* small responsive tweaks */
-@media(max-width:768px){.card{margin:0 8px}}
+@media (max-width: 480px) {
+  .top-app-bar__subtitle { display: block; margin-left: 0; line-height: 1rem; }
+}
 
-/* Modern color accents */
-.btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));border:0}
-.btn-primary:hover{filter:brightness(.95)}
+/* ---------- Buttons ---------- */
+
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* State layer: a translucent overlay in the content color (M3 states). */
+.button::before,
+.theme-picker label::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-duration-short) linear;
+  pointer-events: none;
+}
+
+.button:hover::before,
+.theme-picker label:hover::before { opacity: var(--md-sys-state-hover); }
+
+.button:focus-visible::before { opacity: var(--md-sys-state-focus); }
+
+.button:active::before,
+.theme-picker label:active::before { opacity: var(--md-sys-state-pressed); }
+
+.icon {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+/* ---------- Theme picker (M3 segmented button, single select) ---------- */
+
+/* Both themes are visible and the active one is filled and checked, so it is
+   clear what the page shows now and what a click does (an icon that only
+   shows "the other theme" is read both ways). */
+.theme-picker {
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.theme-picker input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.theme-picker label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 48px;
+  min-height: 40px;
+  padding: 0 14px;
+  margin-left: -1px;
+  overflow: hidden;
+  border: 1px solid var(--md-sys-color-outline);
+  color: var(--md-sys-color-on-surface);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 48px touch target without changing the 40px visual height (WCAG 2.5.8). */
+.theme-picker label::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+.theme-picker label:first-of-type {
+  margin-left: 0;
+  border-radius: var(--md-sys-shape-corner-full) 0 0 var(--md-sys-shape-corner-full);
+}
+
+.theme-picker label:last-of-type {
+  border-radius: 0 var(--md-sys-shape-corner-full) var(--md-sys-shape-corner-full) 0;
+}
+
+.theme-picker input:checked + label {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  cursor: default;
+}
+
+/* Check mark on the active theme: not shown by color alone (WCAG 1.4.1). */
+.theme-picker input:checked + label .icon { display: none; }
+.theme-picker input:checked + label .theme-picker__text::before { content: "✓ "; }
+
+.theme-picker input:focus-visible + label {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+.theme-picker .icon { width: 18px; height: 18px; }
+
+/* Narrow screens: icons only, the text stays for screen readers. */
+@media (max-width: 480px) {
+  .theme-picker label { padding: 0 12px; }
+  .theme-picker__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .theme-picker input:checked + label .icon { display: block; }
+}
+
+.button {
+  min-height: 40px;
+  padding: 0 24px;
+  border-radius: var(--md-sys-shape-corner-full);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.006em;
+}
+
+/* Extends the hit area to 48px without changing the 40px visual height. */
+.button::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+.button--filled {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.button--filled:hover { box-shadow: var(--md-sys-elevation-1); }
+
+.button:disabled {
+  cursor: not-allowed;
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  box-shadow: none;
+}
+
+.button--text-inverse {
+  padding: 0 12px;
+  background: transparent;
+  color: var(--md-sys-color-inverse-primary);
+}
+
+/* ---------- Layout and cards ---------- */
+
+.layout {
+  flex: 1;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.card {
+  padding: 24px;
+  border-radius: var(--md-sys-shape-corner-large);
+  display: grid;
+  gap: 12px;
+}
+
+.card--filled { background: var(--md-sys-color-surface-container-highest); }
+
+.card--elevated {
+  background: var(--md-sys-color-surface-container-low);
+  box-shadow: var(--md-sys-elevation-1);
+}
+
+/* ---------- Outlined select fields ---------- */
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The label sits on the outline, as in an M3 outlined text field. */
+.field label {
+  position: absolute;
+  top: -8px;
+  left: 12px;
+  padding: 0 4px;
+  z-index: 1;
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  pointer-events: none;
+}
+
+/* Combobox input styled as an M3 outlined text field with a drop-down arrow. */
+.field input {
+  width: 100%;
+  min-height: 56px;
+  padding: 16px 44px 16px 16px;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background-color: transparent;
+  color: var(--md-sys-color-on-surface);
+  font: inherit;
+  text-overflow: ellipsis;
+  /* Arrow drawn with gradients: no image file, no inline SVG data URI. */
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--md-sys-color-on-surface-variant) 50%),
+    linear-gradient(135deg, var(--md-sys-color-on-surface-variant) 50%, transparent 50%);
+  background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+
+/* Arrow points up while the list is open. */
+.field input[aria-expanded="true"] {
+  background-image:
+    linear-gradient(135deg, transparent 50%, var(--md-sys-color-primary) 50%),
+    linear-gradient(45deg, var(--md-sys-color-primary) 50%, transparent 50%);
+}
+
+.field input::placeholder {
+  color: var(--md-sys-color-on-surface-variant);
+  opacity: 1;
+}
+
+.field input:hover:not(:disabled) { border-color: var(--md-sys-color-on-surface); }
+
+.field input:focus {
+  outline: none;
+  border-color: var(--md-sys-color-primary);
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
+}
+
+.field:focus-within label { color: var(--md-sys-color-primary); }
+
+.field input:disabled {
+  cursor: not-allowed;
+  border-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+.field input:disabled::placeholder,
+.field:has(input:disabled) label {
+  color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+/* ---------- Combobox menu (M3 menu) ---------- */
+
+.combobox__popup {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 15;
+  max-height: min(320px, 50vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 0;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--md-sys-elevation-3);
+}
+
+.combobox__popup ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Plain text flow (not flex): the <mark> of a match must stay inline. */
+.combobox__popup li {
+  position: relative;
+  display: block;
+  min-height: 48px;
+  padding: 14px 12px 14px 40px;
+  cursor: pointer;
+  line-height: 1.25rem;
+}
+
+/* State layer for hover and for the active (keyboard) option. */
+.combobox__popup li::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--md-sys-color-on-surface);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.combobox__popup li:hover::before { opacity: var(--md-sys-state-hover); }
+.combobox__popup li[aria-selected="true"]::before { opacity: var(--md-sys-state-focus); }
+
+/* The active option also gets an outline: not shown by a faint tint alone. */
+.combobox__popup li[aria-selected="true"] {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: -2px;
+}
+
+/* Check mark on the value that is currently chosen. */
+.combobox__popup li.is-chosen {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font-weight: 500;
+}
+
+.combobox__popup li.is-chosen::after {
+  content: "✓";
+  position: absolute;
+  top: 14px;
+  left: 14px;
+}
+
+.combobox__popup mark {
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.combobox__empty {
+  padding: 12px 16px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* ---------- Linear progress (indeterminate) ---------- */
+
+.linear-progress {
+  position: relative;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary-container);
+}
+
+.linear-progress::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--md-sys-color-primary);
+  animation: progress 1.2s var(--md-sys-motion-easing-standard) infinite;
+}
+
+@keyframes progress {
+  from { left: -40%; }
+  to { left: 100%; }
+}
+
+/* ---------- Result ---------- */
+
+.price {
+  color: var(--md-sys-color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container);
+}
+
+.details dt {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.details dd {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.history {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.history__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+/* ---------- Chart ---------- */
+
+.chart {
+  display: grid;
+  gap: 8px;
+}
+
+.chart__canvas svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chart__grid { stroke: var(--md-sys-color-outline-variant); stroke-width: 1; }
+.chart__axis-label { fill: var(--md-sys-color-on-surface-variant); font-size: 12px; font-family: var(--md-ref-typeface); }
+.chart__area { fill: var(--md-sys-color-primary); opacity: 0.12; }
+.chart__line { fill: none; stroke: var(--md-sys-color-primary); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart__point { fill: var(--md-sys-color-surface-container-low); stroke: var(--md-sys-color-primary); stroke-width: 2; }
+
+.chart__table summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  cursor: pointer;
+  color: var(--md-sys-color-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.chart__table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart__table th,
+.chart__table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  text-align: left;
+}
+
+.chart__table th { font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); font-weight: 500; }
+.chart__table td:last-child,
+.chart__table th:last-child { text-align: right; }
+
+/* ---------- Snackbar ---------- */
+
+.snackbar {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 20;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  min-height: 48px;
+  padding: 4px 8px 4px 16px;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  box-shadow: var(--md-sys-elevation-3);
+  font-size: 0.875rem;
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  padding: 16px;
+  text-align: center;
+}
+
+/* ---------- Preferences ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .linear-progress::after { left: 0; width: 100%; opacity: 0.6; }
+}
+
+/* Windows high-contrast / forced colors: keep borders and focus visible. */
+@media (forced-colors: active) {
+  .field input,
+  .combobox__popup,
+  .button,
+  .theme-picker label,
+  .card { border: 1px solid CanvasText; }
+
+  .theme-picker input:checked + label { background: Highlight; color: HighlightText; }
+
+  .combobox__popup li[aria-selected="true"] { outline-color: Highlight; }
+  .chart__line { stroke: CanvasText; }
+  .chart__point { stroke: CanvasText; fill: Canvas; }
+}
+
+@media print {
+  .top-app-bar,
+  .history__controls,
+  .snackbar,
+  .skip-link { display: none !important; }
+  .card { box-shadow: none; border: 1px solid #999; }
+}

@@ -102,7 +102,7 @@ The answer keeps the same shape the frontend always expected: `{"history": [ ...
 
 ### Limits of the free FIPE API
 
-Without a token, FIPE returns only the **last 3 months** of history and rejects older reference tables. With a subscription token (see [fipe.online](https://fipe.online)), set it in the environment and gofipe sends it on every request:
+Without a token, FIPE returns only the **last 3 months** of history and rejects older reference tables. That is why the web page always asks for `months=3` and shows no choice of period: its users do not have a token. The API itself (`/api/priceHistory`) still accepts `months` up to 24 for operators who configure a token. With a subscription token (see [fipe.online](https://fipe.online)), set it in the environment and gofipe sends it on every request:
 
 ```bash
 FIPE_API_TOKEN=your-token make -C app run

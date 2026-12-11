@@ -1,103 +1,145 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Go FIPE Search (v2)</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
-          integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Search the Brazilian FIPE vehicle price table: current price and monthly price history of cars, motorcycles and trucks.">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#121318">
+    <title>gofipe – FIPE vehicle price search</title>
+    <link rel="icon" href="/static/img/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/static/css/style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js"
-            integrity="sha384-Emf5ZVIUiarAdhkgtqK+5/Z5qIvM6QoVrS+qAVtfyZVuD5lIHrac0me485+Antp0" crossorigin="anonymous"></script>
+    <!-- Applies the theme (dark by default, or the one saved by the user) before the first paint. -->
+    <script src="/static/js/theme.js"></script>
     <script defer src="/static/js/app.js"></script>
 </head>
 <body>
-    <div class="container py-5">
-        <div class="card shadow-lg">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h4 class="mb-0">FIPE Table (API v2)</h4>
-                <div class="d-flex align-items-center gap-2">
-                    <label class="theme-switch" title="Toggle theme">
-                        <input id="themeToggle" type="checkbox">
-                        <span class="switch"></span>
-                        <span class="icon icon-sun" aria-hidden="true">
-                            <!-- Sun SVG -->
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                <path d="M6.76 4.84l-1.8-1.79L3.17 4.84l1.79 1.79 1.8-1.79zM1 13h3v-2H1v2zm10-9h2V1h-2v3zm7.03 1.05l1.79-1.79-1.79-1.79-1.79 1.79 1.79 1.79zM17 13h3v-2h-3v2zM6.76 19.16l-1.79 1.79 1.79 1.79 1.79-1.79-1.79-1.79zM12 18a6 6 0 100-12 6 6 0 000 12zM19.07 19.07l1.79 1.79 1.79-1.79-1.79-1.79-1.79 1.79z" fill="currentColor" />
-                            </svg>
-                        </span>
-                        <span class="icon icon-moon" aria-hidden="true">
-                            <!-- Moon SVG -->
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" fill="currentColor" />
-                            </svg>
-                        </span>
-                    </label>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="top-app-bar">
+        <img class="top-app-bar__logo" src="/static/img/logo.svg" alt="" width="40" height="40">
+        <h1 class="top-app-bar__title">gofipe <span class="top-app-bar__subtitle">FIPE vehicle prices</span></h1>
+        <!-- Theme picker: both options visible, the active one is filled and checked. -->
+        <fieldset class="theme-picker">
+            <legend class="visually-hidden">Theme</legend>
+            <input type="radio" name="theme" id="themeLight" value="light">
+            <label for="themeLight" title="Light theme">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0-13a1 1 0 0 0 1-1V2a1 1 0 1 0-2 0v1a1 1 0 0 0 1 1Zm0 16a1 1 0 0 0-1 1v1a1 1 0 1 0 2 0v-1a1 1 0 0 0-1-1ZM4 12a1 1 0 0 0-1-1H2a1 1 0 1 0 0 2h1a1 1 0 0 0 1-1Zm18-1h-1a1 1 0 1 0 0 2h1a1 1 0 1 0 0-2ZM5.64 7.05a1 1 0 0 0 1.41-1.41l-.7-.71a1 1 0 0 0-1.42 1.42l.71.7Zm12.72 9.9a1 1 0 0 0-1.41 1.41l.7.71a1 1 0 0 0 1.42-1.42l-.71-.7Zm0-9.9.71-.7a1 1 0 1 0-1.42-1.42l-.7.71a1 1 0 0 0 1.41 1.41ZM5.64 16.95l-.71.7a1 1 0 1 0 1.42 1.42l.7-.71a1 1 0 0 0-1.41-1.41Z"/></svg>
+                <span class="theme-picker__text">Light</span>
+            </label>
+            <input type="radio" name="theme" id="themeDark" value="dark">
+            <label for="themeDark" title="Dark theme">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>
+                <span class="theme-picker__text">Dark</span>
+            </label>
+        </fieldset>
+    </header>
+
+    <main id="main" class="layout" tabindex="-1">
+        <section class="card card--filled" aria-labelledby="searchTitle">
+            <h2 id="searchTitle" class="title-large">Find a vehicle</h2>
+            <p class="body-medium on-surface-variant">Choose the type, brand, model and year. Each field is enabled after the previous one.</p>
+
+            <!--
+                Each field is a filterable combobox (ARIA 1.2 combobox + listbox,
+                see combobox() in app.js): typing refines the list. The hidden
+                <select> keeps the options and the chosen value for app.js.
+            -->
+            <form id="searchForm" class="field-grid" novalidate>
+                <div class="field combobox">
+                    <label for="typeInput">Vehicle type</label>
+                    <input id="typeInput" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="typeList" aria-describedby="comboHint" autocomplete="off" autocapitalize="off" spellcheck="false">
+                    <div class="combobox__popup" hidden>
+                        <ul id="typeList" role="listbox" aria-label="Vehicle types"></ul>
+                        <p class="combobox__empty" hidden>No matches</p>
+                    </div>
+                    <select id="typeSelect" name="type" hidden>
+                        <option value="cars">Cars</option>
+                        <option value="motorcycles">Motorcycles</option>
+                        <option value="trucks">Trucks</option>
+                    </select>
                 </div>
-            </div>
-            <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-md-3">
-                        <label class="form-label">Vehicle Type</label>
-                        <select id="typeSelect" class="form-select">
-                            <option value="cars">Cars</option>
-                            <option value="motorcycles">Motorcycles</option>
-                            <option value="trucks">Trucks</option>
-                        </select>
+                <div class="field combobox">
+                    <label for="brandInput">Brand</label>
+                    <input id="brandInput" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="brandList" aria-describedby="comboHint" autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
+                    <div class="combobox__popup" hidden>
+                        <ul id="brandList" role="listbox" aria-label="Brands"></ul>
+                        <p class="combobox__empty" hidden>No matches</p>
                     </div>
+                    <select id="brandSelect" name="brandId" hidden disabled>
+                        <option value="">Select a brand</option>
+                    </select>
+                </div>
+                <div class="field combobox">
+                    <label for="modelInput">Model</label>
+                    <input id="modelInput" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="modelList" aria-describedby="comboHint" autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
+                    <div class="combobox__popup" hidden>
+                        <ul id="modelList" role="listbox" aria-label="Models"></ul>
+                        <p class="combobox__empty" hidden>No matches</p>
+                    </div>
+                    <select id="modelSelect" name="modelId" hidden disabled>
+                        <option value="">Select a model</option>
+                    </select>
+                </div>
+                <div class="field combobox">
+                    <label for="yearInput">Year</label>
+                    <input id="yearInput" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yearList" aria-describedby="comboHint" autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
+                    <div class="combobox__popup" hidden>
+                        <ul id="yearList" role="listbox" aria-label="Years"></ul>
+                        <p class="combobox__empty" hidden>No matches</p>
+                    </div>
+                    <select id="yearSelect" name="yearId" hidden disabled>
+                        <option value="">Select a year</option>
+                    </select>
+                </div>
+            </form>
+            <p id="comboHint" class="body-small on-surface-variant">Type to filter each list, then pick an item with the mouse, or with the arrow keys and Enter.</p>
 
-                    <div class="col-md-3">
-                        <label class="form-label">Brand</label>
-                        <select id="brandSelect" class="form-select" disabled>
-                            <option value="">Select a Brand</option>
-                        </select>
-                    </div>
+            <div id="progress" class="linear-progress" role="progressbar" aria-label="Loading" hidden></div>
+            <!-- Announces loading states and errors to screen readers. -->
+            <p id="status" class="visually-hidden" role="status" aria-live="polite"></p>
+        </section>
 
-                    <div class="col-md-3">
-                        <label class="form-label">Model</label>
-                        <select id="modelSelect" class="form-select" disabled>
-                            <option value="">Select a Model</option>
-                        </select>
-                    </div>
+        <section id="resultBox" class="card card--elevated" aria-labelledby="resultTitle" hidden>
+            <h2 id="resultTitle" class="label-large on-surface-variant">Current FIPE price</h2>
+            <p id="resPrice" class="display-small price"></p>
+            <p id="resDesc" class="title-medium"></p>
+            <dl class="details">
+                <div><dt>Fuel</dt><dd id="fuelCode">–</dd></div>
+                <div><dt>FIPE code</dt><dd id="codeFipe">–</dd></div>
+                <div><dt>Reference month</dt><dd id="resRef">–</dd></div>
+            </dl>
 
-                    <div class="col-md-3">
-                        <label class="form-label">Year</label>
-                        <select id="yearSelect" class="form-select" disabled>
-                            <option value="">Select a Year</option>
-                        </select>
-                    </div>
+            <div class="history">
+                <h3 id="historyTitle" class="title-medium">Price history – last 3 months</h3>
+                <div class="history__controls">
+                    <button id="btnLoadHistory" class="button button--filled" type="button" aria-describedby="historyTitle">Load history</button>
                 </div>
 
-                <div id="resultBox" class="result-box mt-4 d-none">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <div id="resPrice" class="fs-3 fw-bold"></div>
-                            <div id="resDesc" class="text-muted"></div>
-                            <div id="fuelCode" class="small text-muted"></div>
-                            <div id="codeFipe" class="small text-muted"></div>
-                            <div id="resRef" class="text-muted small"></div>
-                        </div>
-                    </div>
-
-                    <div class="mt-4">
-                        <label class="form-label" for="historyMonths">Price history (months)</label>
-                        <div class="d-flex gap-2">
-                            <select id="historyMonths" class="form-select w-auto">
-                                <option value="3">3</option>
-                                <option value="6">6</option>
-                                <option value="12" selected>12</option>
-                            </select>
-                            <button id="btnLoadHistory" class="btn btn-primary">Load History</button>
-                        </div>
-                        <canvas id="historyChart" height="100"></canvas>
-                    </div>
-                </div>
-
+                <figure id="historyFigure" class="chart" hidden>
+                    <div id="historyChart" class="chart__canvas"></div>
+                    <figcaption id="historySummary" class="body-small on-surface-variant"></figcaption>
+                    <details class="chart__table">
+                        <summary>Show the data as a table</summary>
+                        <table>
+                            <caption class="visually-hidden">Monthly FIPE price, oldest first</caption>
+                            <thead><tr><th scope="col">Month</th><th scope="col">Price</th></tr></thead>
+                            <tbody id="historyTable"></tbody>
+                        </table>
+                    </details>
+                </figure>
             </div>
-            <div class="card-footer text-muted small">
-                by <a href="https://linktr.ee/aeciopires" target="_blank" rel="noreferrer">aeciopires</a> — data from <a href="https://www.fipe.org.br" target="_blank" rel="noreferrer">fipe.org.br</a>
-            </div>
-        </div>
+        </section>
+    </main>
+
+    <div id="snackbar" class="snackbar" role="alert" hidden>
+        <span id="snackbarText"></span>
+        <button id="snackbarClose" class="button button--text-inverse" type="button">Dismiss</button>
     </div>
+
+    <footer class="footer body-small on-surface-variant">
+        by <a href="https://linktr.ee/aeciopires" target="_blank" rel="noopener noreferrer">aeciopires<span class="visually-hidden"> (opens in a new tab)</span></a>
+        — data from <a href="https://www.fipe.org.br" target="_blank" rel="noopener noreferrer">fipe.org.br<span class="visually-hidden"> (opens in a new tab)</span></a>
+    </footer>
 </body>
 </html>

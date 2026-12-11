@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"cmp"
 	"context"
+	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"errors"
 	"fmt"
@@ -77,7 +78,27 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("GET /api/price", s.handlePrice)
 	mux.HandleFunc("GET /api/priceHistory", s.handlePriceHistory)
 
-	return traceHandler(instrument(mux))
+	return traceHandler(instrument(securityHeaders(mux)))
+}
+
+// contentSecurityPolicy only allows resources served by gofipe itself: the
+// web UI is self-contained (no CDN, no inline scripts or styles), so the
+// browser refuses anything injected or loaded from another origin.
+const contentSecurityPolicy = "default-src 'none'; script-src 'self'; style-src 'self'; " +
+	"img-src 'self'; connect-src 'self'; manifest-src 'self'; " +
+	"base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
+// securityHeaders adds browser hardening headers to every response.
+func securityHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("Content-Security-Policy", contentSecurityPolicy)
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "no-referrer")
+		h.Set("X-Frame-Options", "DENY")
+		h.Set("Cross-Origin-Opener-Policy", "same-origin")
+		next.ServeHTTP(w, r)
+	})
 }
 
 // --- Frontend & system handlers ---
@@ -125,6 +146,9 @@ func noDirListing(next http.Handler) http.Handler {
 }
 
 // --- Request parsing helpers ---
+
+// errInvalidUpstreamJSON reports a FIPE answer that is not valid JSON.
+var errInvalidUpstreamJSON = errors.New("FIPE API returned invalid JSON")
 
 // badRequestError is returned when query parameters are missing or invalid.
 type badRequestError struct{ msg string }
@@ -192,6 +216,11 @@ func (s *server) cachedGet(ctx context.Context, key, path string, ttl time.Durat
 	data, err := s.fipe.get(ctx, path)
 	if err != nil {
 		return nil, err
+	}
+	// Never cache (or serve) a body that is not JSON, such as an HTML error
+	// page answered with 200 by a proxy: it would stay cached for hours.
+	if !jsontext.Value(data).IsValid() {
+		return nil, fmt.Errorf("%w: %s", errInvalidUpstreamJSON, path)
 	}
 	s.cache.set(key, data, ttl)
 	return data, nil

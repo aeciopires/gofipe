@@ -34,7 +34,8 @@ helm-docs|Helm chart docs generator
 kubectl|Kubernetes CLI
 trivy|Image vulnerability scanner
 hadolint|Dockerfile linter
-shellcheck|Shell script linter"
+shellcheck|Shell script linter
+node|Node.js (docs screenshots)"
 
 # ---------------------------------------------------------------------------
 # Output helpers
@@ -188,6 +189,7 @@ tool_version() {
     trivy)         mise exec -- trivy --version 2>/dev/null | awk '/^Version/{print $2}' ;;
     hadolint)      mise exec -- hadolint --version 2>/dev/null | awk '{print $NF}' ;;
     shellcheck)    mise exec -- shellcheck --version 2>/dev/null | awk '/^version:/{print $2}' ;;
+    node)          mise exec -- node --version 2>/dev/null ;;
   esac
 }
 

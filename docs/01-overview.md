@@ -51,6 +51,16 @@ flowchart TD
 
 Each choice unlocks the next one, like a set of doors: you can only choose a model after you chose a brand.
 
+When the page opens, only "Vehicle type" and "Brand" are active; the other fields are grey until their turn:
+
+![gofipe start page: the model and year fields are disabled until a brand is chosen](images/ui-start-light.png)
+
+After the four choices, the price card appears, and "Load history" draws the price chart:
+
+![gofipe showing the FIPE price of a VW Amarok 2013 and its price history chart](images/ui-desktop-light.png)
+
+Each field works like a search box: type a few letters (for example `hr` in Model) and the list shrinks to the matching items. The page opens in the dark theme; the **Light | Dark** buttons at the top show which theme is active (✓) and switch it, and the browser remembers the choice. See [4. Frontend](04-frontend.md) for more screenshots.
+
 ## The big picture
 
 ```mermaid

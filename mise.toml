@@ -23,3 +23,5 @@ trivy = "0.77.0"
 hadolint = "2.16.1"
 # Shell script linting
 shellcheck = "0.12.0"
+# Node.js: only for "make -C app screenshots" (docs screenshots with puppeteer-core)
+node = "26.15.0"

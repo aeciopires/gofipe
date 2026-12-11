@@ -195,7 +195,11 @@ These two files are explained in their own chapters: [Cache and price history](0
 
 ## Modern Go features used
 
-The code follows the [Modern Go Guidelines](https://github.com/JetBrains/go-modern-guidelines) for Go 1.27:
+The code follows the [Modern Go Guidelines](https://github.com/JetBrains/go-modern-guidelines) by JetBrains for Go 1.27: a catalog of the newest idiomatic way to write each common pattern (for example `errors.AsType[T]` instead of `errors.As` with a pointer, or `wg.Go` instead of `wg.Add` + `go`), checked against the Go version in `app/go.mod`. See [how to use them](08-development-workflow.md#modern-go-guidelines) when you change Go code.
+
+> **Analogy – an updated road code.** Old driving habits still "work", but the updated code says the safer, clearer way. The guidelines are the updated road code of Go.
+
+Features used today:
 
 | Feature | Since | Where |
 |---------|-------|-------|
@@ -209,7 +213,8 @@ The code follows the [Modern Go Guidelines](https://github.com/JetBrains/go-mode
 | `slog.NewMultiHandler` (one log call, several outputs) | Go 1.26 | `telemetry.go` |
 | `sync/atomic.Bool` (typed atomics) | Go 1.19 | `handlers.go` (`ready`) |
 | `errors.AsType[T]` | Go 1.26 | `fipe.go`, `handlers.go` |
-| `encoding/json/v2` | Go 1.27 | `handlers.go`, tests |
+| `encoding/json/v2` and `encoding/json/jsontext` (`jsontext.Value.IsValid` checks a FIPE body before caching it) | Go 1.27 | `handlers.go`, tests |
+| `strings.Lines` (iterator over lines) | Go 1.24 | `main_test.go` |
 | `t.Context()` in tests | Go 1.24 | `main_test.go` |
 
 ## Tests

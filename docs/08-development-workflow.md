@@ -6,6 +6,8 @@
 - [The daily loop](#the-daily-loop)
 - [Make targets](#make-targets)
 - [Quality checks](#quality-checks)
+- [Modern Go Guidelines](#modern-go-guidelines)
+- [Screenshots of the docs](#screenshots-of-the-docs)
 - [Updating dependencies](#updating-dependencies)
 - [Releasing a new version](#releasing-a-new-version)
 
@@ -65,6 +67,7 @@ Run `make help` in any of the three directories to see the list.
 | `app/` | `image-local` / `scan` | Local Docker image / Trivy scan |
 | `app/` | `image` | Multi-arch build + push to Docker Hub + Trivy |
 | `app/` | `compose-up` / `compose-down` | App + OTel Collector, Prometheus, Loki, Tempo, Jaeger and Grafana |
+| `/` or `app/` | `screenshots` | Retakes the UI screenshots of `docs/images/` (see below) |
 | `helm-chart/` | `lint`, `template`, `dry-run`, `install`, `uninstall`, `package`, `gen-docs` | Helm 4 operations |
 | `helm-chart/` | `check-version` / `test` | Checks `appVersion` against `VERSION` / renders the chart and checks the image tag |
 
@@ -82,9 +85,58 @@ The Makefiles call tools through `mise exec --`, so the pinned versions are alwa
 | `helm lint --strict` | Chart structure and values | A form validator |
 | `shellcheck` | Shell script pitfalls | A spell checker for bash |
 
+## Modern Go Guidelines
+
+Every change, review or test of Go code follows the [JetBrains Modern Go Guidelines](https://github.com/JetBrains/go-modern-guidelines). They list, for the Go version in `app/go.mod` (1.27), the modern way to write each common pattern, newest first.
+
+How to use them:
+
+1. **With Claude Code** (rule in `CLAUDE.md`): the `modern-go-guidelines:use-modern-go` skill runs `list --file-path <file.go>` before a `.go` file is touched, applies every guideline that fits and runs `explain <id>` before skipping a relevant one.
+2. **By hand:** read the [guidelines repository](https://github.com/JetBrains/go-modern-guidelines) and check the ones that match the code you are writing. In GoLand, the bundled inspections suggest most of them.
+3. **In reviews:** code that misses an applicable guideline gets a comment, even if nearby code uses the older pattern.
+
+`golangci-lint` (`make lint`) catches part of them too (for example the `modernize` checks), but not all.
+
+## Screenshots of the docs
+
+The pictures of the web UI in `docs/images/` (used by `README.md`, `docs/01-overview.md` and `docs/04-frontend.md`) are taken by a script, not by hand. Retake them whenever the UI changes:
+
+```bash
+make screenshots                                # from the root (or: make -C app screenshots)
+make screenshots CHROME_PATH=/usr/bin/chromium  # another browser
+make screenshots SCREENSHOTS_PORT=18090         # another port for the temporary server
+```
+
+> **Analogy – a photo studio.** The target sets up the studio (builds gofipe and starts it on a temporary port), the photographer (`app/screenshots/screenshots.mjs`, with [puppeteer-core](https://pptr.dev)) drives a real Chrome through the same steps as a user, and the studio is taken down at the end, even when a photo fails.
+
+```mermaid
+sequenceDiagram
+    participant M as make screenshots
+    participant G as gofipe (port 18081)
+    participant S as screenshots.mjs
+    participant C as Chrome / Chromium
+    participant F as FIPE API
+    M->>M: go build, npm ci
+    M->>G: start, wait for /health/ready
+    M->>S: node screenshots.mjs
+    S->>C: open the page (light, dark, desktop, phone)
+    C->>G: /api/brands, /api/models, ...
+    G->>F: real prices
+    C-->>S: PNG files in docs/images/
+    M->>G: stop (trap EXIT)
+```
+
+What it needs and does:
+
+- **Node.js** (pinned in `mise.toml`, installed by `make install-deps`), **Chrome or Chromium** installed on the machine, and **internet** (the prices come from the real FIPE API, so the numbers change between runs).
+- It types in the search fields like a user (VW, Amarok, 2013) and takes 12 pictures: start page, desktop and phone in both themes, the theme picker, the search-as-you-type list (Honda, "hr"), the chart data table, the skip link, keyboard focus and the error snackbar (a 429 answer simulated in the browser).
+- It fails if the browser logs an unexpected error, such as a JavaScript error or a Content Security Policy violation, so it is also a quick end-to-end check of the UI.
+- It also copies the light desktop picture to `app/images/gofipe.png`.
+
 ## Updating dependencies
 
 - **Tools:** change the version in `mise.toml`, run `mise install`, update `REQUIREMENTS.md`.
+- **Screenshot script:** bump `puppeteer-core` in `app/screenshots/package.json` (exact version), run `npm install` in that folder to refresh `package-lock.json`, then `make screenshots`.
 - **Go modules:** `make -C app update-deps` (runs `go get -u ./...` and `go mod tidy`), then `make -C app test vuln`.
 - **Go version:** update `mise.toml`, the `go` line in `app/go.mod` and the `golang:` image in `app/Dockerfile` together.
 - **Docker images:** `alpine:` in `app/Dockerfile`; `prom/prometheus`, `grafana/grafana`, `grafana/loki`, `grafana/tempo`, `jaegertracing/jaeger` and `otel/opentelemetry-collector-contrib` in `app/docker-compose.yaml`. After a bump, run `make -C app compose-up` and check the logs of each service (config keys change between versions) and the dashboards in Grafana.

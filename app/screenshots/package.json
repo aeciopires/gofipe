@@ -1,0 +1,10 @@
+{
+  "name": "gofipe-screenshots",
+  "private": true,
+  "description": "Takes the UI screenshots of docs/images/ (run: make -C app screenshots)",
+  "type": "module",
+  "license": "GPL-3.0",
+  "dependencies": {
+    "puppeteer-core": "26.1.0"
+  }
+}

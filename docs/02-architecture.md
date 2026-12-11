@@ -33,13 +33,13 @@ flowchart TB
     subgraph Browser
         HTML["index.html<br/>(the page)"]
         JS["app.js<br/>(the behaviour)"]
-        CSS["style.css<br/>(the looks)"]
-        ChartJS["Chart.js<br/>(from CDN)"]
+        CSS["style.css<br/>(Material 3 looks)"]
     end
 
     subgraph "gofipe process"
         TR["traceHandler()<br/>OpenTelemetry span per request"]
         MW["instrument()<br/>middleware: metrics + JSON access log"]
+        SH["securityHeaders()<br/>CSP and other browser hardening headers"]
         MUX["http.ServeMux<br/>(the router)"]
         H["Handlers<br/>handlers.go"]
         C[("ttlCache<br/>cache.go")]
@@ -52,7 +52,7 @@ flowchart TB
     COL["OTel Collector<br/>(optional)"]
 
     JS -- "fetch('/api/...')" --> TR
-    TR --> MW --> MUX --> H
+    TR --> MW --> SH --> MUX --> H
     TR -. "traces + logs (OTLP)" .-> COL
     H --> C
     H --> FC --> FIPE

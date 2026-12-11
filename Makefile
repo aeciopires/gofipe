@@ -6,7 +6,7 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-.PHONY: help check-deps install-deps version set-version check-version lint test
+.PHONY: help check-deps install-deps version set-version check-version lint test screenshots
 
 ##@ General
 
@@ -60,3 +60,6 @@ lint: ## Lint Go code, Dockerfile, shell scripts and the Helm chart
 test: ## Run Go tests and render the Helm chart (checks the image tag against VERSION)
 	$(MAKE) -C app test
 	$(MAKE) -C helm-chart test
+
+screenshots: ## Retake the UI screenshots of the docs (docs/images/); needs Chrome/Chromium and internet
+	$(MAKE) -C app screenshots
