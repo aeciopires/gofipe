@@ -20,7 +20,7 @@
 | Way | Command | Good for |
 |-----|---------|----------|
 | Directly with Go | `make -C app run` | Developing |
-| Docker | `docker run -p 8080:8080 aeciopires/gofipe:4.1.1` | Trying it out, single server |
+| Docker | `docker run -p 8080:8080 aeciopires/gofipe:5.0.0` | Trying it out, single server |
 | Kubernetes + Helm 4 | `make -C helm-chart install` | Production, many replicas |
 
 ## Docker image
@@ -65,7 +65,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     subgraph "Docker network: mynet"
-        A["gofipe:4.1.1<br/>:8080"] -- "OTLP" --> C["otel-collector:0.166.0<br/>:4317 / :4318"]
+        A["gofipe:5.0.0<br/>:8080"] -- "OTLP" --> C["otel-collector:0.166.0<br/>:4317 / :4318"]
         C --> T["tempo:3.1.2<br/>:3200"]
         C --> J["jaeger:2.23.0<br/>:16686"]
         C --> L["loki:3.7.11<br/>:3100"]

@@ -3,7 +3,7 @@
 <!-- TOC -->
 
 - [Changelog](#changelog)
-- [Unreleased](#unreleased)
+- [v5.0.0](#v500)
 - [v4.1.1](#v411)
 - [v4.1.0](#v410)
 - [v4.0.0](#v400)
@@ -13,7 +13,16 @@
 
 <!-- TOC -->
 
-# Unreleased
+# v5.0.0
+
+Date: 12/11/2026
+
+Breaking changes:
+
+- Every response now has `X-Frame-Options: DENY` and a Content Security Policy with `frame-ancestors 'none'`: the web UI can no longer be embedded in an `<iframe>` of another site.
+- The Content Security Policy only allows gofipe's own files: customizations that injected inline scripts or styles, or loaded files from a CDN, into `templates/index.html` stop working.
+- The web UI was redesigned: the element IDs and CSS classes changed (Bootstrap classes are gone, the `<select>`s are hidden behind search fields), so scripts or end-to-end tests that drive the old page must be updated.
+- The web UI opens in the dark theme (the previous default) and no longer offers a choice of months for the price history (always the last 3 months). The `/api/*` endpoints did not change.
 
 Web UI:
 
