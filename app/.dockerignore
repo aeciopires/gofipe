@@ -1,5 +1,6 @@
 bin/
 images/
+screenshots/
 dashboard/
 *_test.go
 *.md

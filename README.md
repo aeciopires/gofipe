@@ -36,7 +36,9 @@ It implements a Backend in [Go](https://go.dev/) (acting as a proxy to the [FIPE
 - **BFF Proxy**: Hides external API details from the frontend and handles CORS/Rate-limiting strategies centrally.
 - **Input validation**: vehicle type and IDs are validated before reaching the FIPE API (no path/query injection).
 - **Single binary**: HTML, CSS and JS are embedded with `go:embed`.
-- **Theme support**: day/night layout with a client-side toggle.
+- **Self-contained Material 3 UI**: [Material Design 3](https://m3.material.io) light and dark themes (dark by default; the user's choice is saved in the browser), search-as-you-type fields, no CDN, no framework, no web fonts; a Content Security Policy only allows gofipe's own files.
+- **Accessible**: WCAG 2.2 AA practices: labels, landmarks, skip link, keyboard navigation, visible focus, screen reader announcements, a data table as an alternative to the chart, reduced motion and high contrast support.
+- **Modern Go**: the code follows the [JetBrains Modern Go Guidelines](https://github.com/JetBrains/go-modern-guidelines).
 - **Real price history**: `/api/priceHistory` uses the FIPE v2 history endpoint (by FIPE code) and returns the real reference months.
 - **Smart cache**: in-memory TTL cache for brands/models/years/prices/history, with periodic cleanup of expired entries.
 - **Robust errors**: meaningful HTTP status codes (400/404/429/502/504) without leaking internal details.
@@ -75,7 +77,7 @@ Install Docker: https://docs.docker.com/get-started/get-docker/
 Run the container
 
 ```bash
-docker run -d -p 8080:8080 --rm --name gofipe aeciopires/gofipe:4.1.1
+docker run -d -p 8080:8080 --rm --name gofipe aeciopires/gofipe:5.0.0
 ```
 
 Access the application:
@@ -83,7 +85,11 @@ Access the application:
 - Metrics: Open http://localhost:8080/metrics.
 - Health: Open http://localhost:8080/health/live and http://localhost:8080/health/ready.
 
-![gofipe.png](app/images/gofipe.png)
+| Light theme | Dark theme |
+|-------------|------------|
+| ![gofipe web UI in the light theme: vehicle search, current price and price history chart](docs/images/ui-desktop-light.png) | ![gofipe web UI in the dark theme: vehicle search, current price and price history chart](docs/images/ui-desktop-dark.png) |
+
+More screenshots (phone, accessibility, errors) in [docs/04-frontend.md](docs/04-frontend.md).
 
 # Running locally without Docker
 

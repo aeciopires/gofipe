@@ -39,7 +39,7 @@ LDFLAGS := -s -w -X main.appVersion=$(VERSION)
 # https://docs.docker.com/reference/cli/docker/buildx/build
 
 .PHONY: help check-deps install-deps requirements run build test cover lint vuln fmt \
-        update-deps clean version image image-local scan up down logs recreate compose-up compose-down
+        update-deps clean version screenshots image image-local scan up down logs recreate compose-up compose-down
 
 #---------------------------
 # HELP / DEPENDENCIES
@@ -118,6 +118,33 @@ version: ## Print the version read from ../VERSION
 
 clean: ## Remove build artifacts
 	rm -rf bin/
+
+#---------------------------
+# DOCS
+#---------------------------
+
+##@ Docs
+
+## Port of the temporary gofipe server started by "make screenshots"
+SCREENSHOTS_PORT ?= 18081
+## Chrome or Chromium binary used by "make screenshots" (empty: detected automatically)
+CHROME_PATH ?=
+
+# Builds gofipe, starts it on SCREENSHOTS_PORT, runs screenshots/screenshots.mjs
+# (puppeteer-core + the local Chrome/Chromium + the real FIPE API, so it needs
+# internet) and stops the server, even when the script fails (trap EXIT).
+screenshots: build ## Retake the UI screenshots of the docs (docs/images/); needs Chrome/Chromium and internet
+	cd screenshots && $(MISE_EXEC) npm ci --no-audit --no-fund --loglevel=error
+	@PORT=$(SCREENSHOTS_PORT) ./$(BIN_FILE) > bin/screenshots-server.log 2>&1 & pid=$$!; \
+	trap 'kill $$pid 2>/dev/null' EXIT; \
+	for i in $$(seq 1 50); do \
+	  curl -fs http://localhost:$(SCREENSHOTS_PORT)/health/ready > /dev/null && break; \
+	  kill -0 $$pid 2>/dev/null || { echo "[ERROR] gofipe did not start, see bin/screenshots-server.log"; exit 1; }; \
+	  sleep 0.2; \
+	done; \
+	BASE_URL=http://localhost:$(SCREENSHOTS_PORT) OUT_DIR="$(CURDIR)/../docs/images" CHROME_PATH="$(CHROME_PATH)" \
+	  $(MISE_EXEC) node screenshots/screenshots.mjs
+	cp ../docs/images/ui-desktop-light.png images/gofipe.png
 
 #---------------------------
 # DOCKER IMAGE

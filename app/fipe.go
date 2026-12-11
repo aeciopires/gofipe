@@ -46,6 +46,9 @@ type fipeHistory struct {
 	PriceHistory []historyEntry `json:"priceHistory"`
 }
 
+// errBodyTooLarge reports an upstream body above maxUpstreamBody.
+var errBodyTooLarge = errors.New("upstream response too large")
+
 // upstreamError reports a non-200 answer from the FIPE API.
 type upstreamError struct {
 	StatusCode int
@@ -96,7 +99,15 @@ func (c *fipeClient) get(ctx context.Context, path string) ([]byte, error) {
 		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
 		return nil, &upstreamError{StatusCode: resp.StatusCode, Path: path}
 	}
-	return io.ReadAll(io.LimitReader(resp.Body, maxUpstreamBody))
+	// Read one byte more than the limit to tell a full body from a truncated one.
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxUpstreamBody+1))
+	if err != nil {
+		return nil, err
+	}
+	if len(body) > maxUpstreamBody {
+		return nil, fmt.Errorf("%w: %s is larger than %d bytes", errBodyTooLarge, path, maxUpstreamBody)
+	}
+	return body, nil
 }
 
 // upstreamStatus maps an error from fipeClient to the status the BFF returns.

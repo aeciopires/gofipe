@@ -120,6 +120,16 @@ func fakeFipe(t *testing.T, calls *atomic.Int32) *httptest.Server {
 			{"price":"R$ 68.821,00","month":"outubro de 2026","reference":"338"},
 			{"price":"R$ 68.126,00","month":"setembro de 2026","reference":"337"}]}`)
 	})
+	// A proxy error page answered with 200: not JSON, must never be cached.
+	mux.HandleFunc("GET /trucks/brands", func(w http.ResponseWriter, _ *http.Request) {
+		calls.Add(1)
+		_, _ = io.WriteString(w, "<html>maintenance</html>")
+	})
+	// A body one byte above the limit: must fail instead of being truncated.
+	mux.HandleFunc("GET /motorcycles/brands", func(w http.ResponseWriter, _ *http.Request) {
+		calls.Add(1)
+		_, _ = w.Write(bytes.Repeat([]byte(" "), maxUpstreamBody+1))
+	})
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
 	return srv
@@ -157,7 +167,10 @@ func TestHandlers(t *testing.T) {
 		{"index", "/", http.StatusOK, "<!DOCTYPE html>"},
 		{"unknown path is 404", "/does-not-exist", http.StatusNotFound, ""},
 		{"static asset", "/static/js/app.js", http.StatusOK, "DOMContentLoaded"},
+		{"theme script", "/static/js/theme.js", http.StatusOK, "gofipe-theme"},
+		{"logo", "/static/img/logo.svg", http.StatusOK, "<svg"},
 		{"no static dir listing", "/static/js/", http.StatusNotFound, ""},
+		{"upstream body too large", "/api/brands?type=motorcycles", http.StatusBadGateway, ""},
 		{"brands default type", "/api/brands", http.StatusOK, "VolksWagen"},
 		{"invalid type", "/api/brands?type=../../etc", http.StatusBadRequest, "invalid type"},
 		{"missing brandId", "/api/models?type=cars", http.StatusBadRequest, "brandId"},
@@ -190,6 +203,51 @@ func TestHandlers(t *testing.T) {
 	h.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/brands", nil))
 	if rec.Code != http.StatusMethodNotAllowed {
 		t.Errorf("POST /api/brands status = %d, want 405", rec.Code)
+	}
+}
+
+func TestInvalidUpstreamJSONIsNotCached(t *testing.T) {
+	h, calls := newTestApp(t)
+	for range 2 {
+		if rec := get(t, h, "/api/brands?type=trucks"); rec.Code != http.StatusBadGateway {
+			t.Fatalf("status = %d, want 502", rec.Code)
+		}
+	}
+	if got := calls.Load(); got != 2 {
+		t.Errorf("upstream calls = %d, want 2 (an invalid body must not be cached)", got)
+	}
+}
+
+// The web UI is self-contained, so the CSP only allows the app's own origin.
+func TestSecurityHeaders(t *testing.T) {
+	h, _ := newTestApp(t)
+	for _, target := range []string{"/", "/static/js/app.js", "/api/brands", "/does-not-exist"} {
+		rec := get(t, h, target)
+		csp := rec.Header().Get("Content-Security-Policy")
+		for _, want := range []string{"default-src 'none'", "script-src 'self'", "style-src 'self'", "frame-ancestors 'none'"} {
+			if !strings.Contains(csp, want) {
+				t.Errorf("%s: CSP %q does not contain %q", target, csp, want)
+			}
+		}
+		if got := rec.Header().Get("X-Content-Type-Options"); got != "nosniff" {
+			t.Errorf("%s: X-Content-Type-Options = %q", target, got)
+		}
+	}
+}
+
+// The page must not load anything from another origin (CDN, fonts, ...).
+func TestIndexIsSelfContained(t *testing.T) {
+	h, _ := newTestApp(t)
+	body := get(t, h, "/").Body.String()
+	for _, attr := range []string{`src="http`, `href="http`, `src="//`, `href="//`, "<style", " style="} {
+		for line := range strings.Lines(body) {
+			if strings.Contains(line, attr) && !strings.Contains(line, `target="_blank"`) {
+				t.Errorf("index.html loads an external or inline resource (%s): %s", attr, strings.TrimSpace(line))
+			}
+		}
+	}
+	if !strings.Contains(body, `<html lang="en">`) {
+		t.Error("index.html must declare its language")
 	}
 }
 

@@ -6,7 +6,9 @@
 | **BFF (Backend for Frontend)** | A backend made specifically to serve one frontend. It hides other services from the browser. |
 | **Cache** | A temporary copy of data kept close by, so it can be reused quickly. |
 | **Cardinality** | The number of different label combinations of a metric. High cardinality makes Prometheus slow and memory-hungry. |
-| **CDN** | Content Delivery Network: servers around the world that deliver static files (here, Bootstrap and Chart.js). |
+| **CDN** | Content Delivery Network: servers around the world that deliver static files. gofipe does **not** use one: its web UI is self-contained. |
+| **CSP (Content Security Policy)** | An HTTP header that tells the browser where scripts, styles and images may come from. gofipe only allows its own address. |
+| **Design token** | A named design value, such as `--md-sys-color-primary`, used instead of a raw color, so a theme changes in one place. |
 | **Container** | A running instance of a Docker image, isolated from the rest of the system. |
 | **Context (Go)** | A value passed through function calls that carries deadlines and cancellation signals. |
 | **Counter / Gauge** | Prometheus metric types. A counter only increases; a gauge can go up and down. |
@@ -24,6 +26,8 @@
 | **Helm / Helm chart** | Package manager for Kubernetes / the package itself. This project requires **Helm 4**. |
 | **HTTP status code** | A number in each answer: 200 OK, 400 Bad Request, 404 Not Found, 502 Bad Gateway... |
 | **Image (Docker)** | A packaged, read-only template with the program and everything it needs to run. |
+| **Material Design 3 (Material You)** | Google's design system: components, color roles, typography and shapes, with light and dark color schemes. |
+| **WCAG** | Web Content Accessibility Guidelines: the W3C rules that make web pages usable by people with disabilities (level AA is the usual target). |
 | **JSON** | A text format for data, e.g. `{"code":"59","name":"VW - VolksWagen"}`. |
 | **Kubernetes** | A system that runs and manages containers on a cluster of machines. |
 | **Label (Prometheus)** | A key/value pair that splits a metric into series, e.g. `brand_name="Fiat"`. |

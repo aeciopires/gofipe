@@ -15,5 +15,6 @@ Read them in order the first time:
 | 7 | [Deployment](07-deployment.md) | Docker images, Docker Compose, Kubernetes and Helm 4 |
 | 8 | [Development workflow](08-development-workflow.md) | mise, make targets, tests, linters and releases |
 | - | [Glossary](glossary.md) | Short definitions of every technical term used here |
+| - | [Logo](logos/README.md) | The five logo proposals and why the price tag was chosen |
 
 > Tip: when a word looks strange, check the [glossary](glossary.md).

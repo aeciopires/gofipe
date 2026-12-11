@@ -67,6 +67,9 @@ Both targets are also available inside `app/` and `helm-chart/` (they delegate t
 | [Trivy](https://trivy.dev) | 0.77.0 | Scanning the Docker image (`make -C app scan`) |
 | [hadolint](https://github.com/hadolint/hadolint) | 2.16.1 | Linting the `Dockerfile` |
 | [ShellCheck](https://www.shellcheck.net) | 0.12.0 | Linting `scripts/*.sh` |
+| [Node.js](https://nodejs.org) | 26.15.0 | Only for `make screenshots` (docs screenshots, with [puppeteer-core](https://pptr.dev) pinned in `app/screenshots/package-lock.json`) |
+
+`make screenshots` also needs **Google Chrome or Chromium** (not installed by `make install-deps`; puppeteer-core does not download a browser) and internet access to the FIPE API. The browser is found in the usual places; otherwise pass `CHROME_PATH=/path/to/chrome`.
 
 Docker images used by the project (pinned in `app/Dockerfile` and `app/docker-compose.yaml`): `golang:1.27.5-alpine`, `alpine:3.25.0`, `prom/prometheus:v3.16.0`, `grafana/grafana:13.4.0`, `grafana/loki:3.7.11`, `grafana/tempo:3.1.2`, `jaegertracing/jaeger:2.23.0`, `otel/opentelemetry-collector-contrib:0.166.0`.
 

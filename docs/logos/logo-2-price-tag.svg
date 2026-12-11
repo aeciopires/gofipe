@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title"><title id="title">gofipe – price tag</title>
+  <g transform="rotate(-12 32 32)">
+    <path d="M18 16h36a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H18L5 32Z" fill="#2563eb"/>
+    <circle cx="15" cy="32" r="3" fill="#fff"/>
+    <path d="M23 37v-3.5a2 2 0 0 1 2-2h3l3.5-5h10l4 5h2a2 2 0 0 1 2 2V37Z" fill="#fff"/>
+    <path d="M33 30.5l2-3h3.5v3ZM40.5 27.5h1.5l2.5 3h-4Z" fill="#2563eb"/>
+    <circle cx="29" cy="37.5" r="3.2" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+    <circle cx="44" cy="37.5" r="3.2" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+  </g>
+</svg>
